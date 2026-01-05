@@ -1,3 +1,17 @@
+# World At Your Fingertips App 
+
+A modern, full-stack task/project management application with user authentication and real-time data,
+built to explore modern web development best practices.
+
+**Tech Stack**
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS + shadcn/ui
+- Supabase (Postgres + RLS)
+- Clerk (Authentication)
+- React Query
+- Vercel (CI/CD & Hosting)
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
