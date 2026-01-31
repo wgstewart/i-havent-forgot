@@ -2,9 +2,10 @@
 // When using clerk authentication you can configure you application so that some routes (pages of the app)
 // are protected and others are public. The matcher section of this file doesn't define which routes are protected vs public, it 
 // only defines on which pages Clerk is running, i.e. on which pages can you include Sign In / Sign Up, 
-// Sign Out buttons. clerkMiddleware() running does NOT mean the route is protected!
+// Sign Out buttons. The code at the bottom of this file defining where clerk middleware  is running 
+// does NOT mean those routes are protected!
 // Think of it this way: Middleware running = Clerk is "aware" of the page and can provide user info
-// The clerkMiddleware funtion is what actually protects routes, i.e. actually blocking unauthenticated users (requires additional code)
+// The clerkMiddleware funtion is what actually protects routes, i.e. actually blocking unauthenticated users
 // Note: I added authorization-protected routes as well to demonstrate how to do that with Clerk but I'm not actually sure if I'll stick 
 // with this implementation. Based on my design doc, I might use another method for authorization protected routes.
 
@@ -32,7 +33,7 @@ export default clerkMiddleware(async (auth, req) => {
   }
   // Then check if it's an authentication-protected route
   else if (isAuthenticationProtectedRoute(req)) {
-    await auth.protect(); // // This actually blocks unauthenticated users by refirecting them to the sign-in page
+    await auth.protect(); // This actually blocks unauthenticated users by redirecting them to the sign-in page
   }
 });
 
