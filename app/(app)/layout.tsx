@@ -9,7 +9,7 @@ export default function AppLayout({ children }: Props) {
 */
 // app/(app)/layout.tsx
 import { ReactNode } from 'react'
-import { UserButton, SignedIn, SignedOut, SignInButton, SignOutButton } from '@clerk/nextjs'
+import { UserButton, SignedIn, SignedOut, SignInButton } from '@clerk/nextjs'
 
 interface AppLayoutProps {
   children: ReactNode
@@ -42,9 +42,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
           </SignedOut>
           <SignedIn>
             <UserButton 
-              signOutOptions={{
-              redirectUrl: "/sign-in"
-              }} 
+               afterSignOutUrl="/sign-in"
             />
           </SignedIn>
         </header>
