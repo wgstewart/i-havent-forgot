@@ -1,9 +1,40 @@
-import { createClient } from '@supabase/supabase-js';
+// This is the server-side supabase client which is used by server-side components like todo-list/page.tsx. It's used to fetch data from Supabase on the server side.
+import { createServerClient } from '@supabase/ssr'
+import { cookies } from 'next/headers'
+import { auth } from '@clerk/nextjs/server'  
 
-// For now, we only have the publishable key, so we can use it in server code
-// Later, you’ll swap this with the SERVICE_ROLE_KEY for admin-level operations
+export async function createSupabaseServerClient() {
+  const cookieStore = await cookies()
+  const { getToken } = await auth()       
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+  // Get the Clerk-issued JWT for Supabase
+  const supabaseJWTAccessToken = await getToken({
+    template: 'supabase',                     // <-- corresponds to the name of the template you created in Clerk dashboard
+  })
 
-export const supabaseServer = createClient(supabaseUrl, supabaseKey);
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      global: {
+        headers: {
+          // Pass JWT to Authorization header for Supabase to be able to use something like auth.jwt() ->> 'sub' in  RLS policies
+          Authorization: supabaseJWTAccessToken
+            ? `Bearer ${supabaseJWTAccessToken}`
+            : '',
+        },
+      }, 
+      cookies: { // this part is not going to be used because I'm using JWTs from Clerk instead of cookies for user authentication
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options)
+          })
+        },
+      },
+    }
+  )
+}
+
