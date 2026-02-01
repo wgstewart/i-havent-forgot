@@ -22,6 +22,7 @@ const isAuthenticationProtectedRoute = createRouteMatcher([
   '/dashboard(.*)',
   '/settings(.*)',
   '/secret-example(.*)',
+  '/todos-test(.*)'
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
