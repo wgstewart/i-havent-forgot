@@ -10,6 +10,7 @@
 // with this implementation. Based on my design doc, I might use another method for authorization protected routes.
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import type { NextRequest } from 'next/server';
 
 // Add routes you want authorization-protected here. This matcher will be used in the clerkMiddleware function below to actually protect these routes.
 const isAuthorizationProtectedRoute = createRouteMatcher([
@@ -19,16 +20,15 @@ const isAuthorizationProtectedRoute = createRouteMatcher([
 
 // Add routes you want protected here. This matcher will be used in the clerkMiddleware function below to actually protect these routes.
 const isAuthenticationProtectedRoute = createRouteMatcher([
-  '/dashboard(.*)',
-  '/settings(.*)',
   '/secret-example(.*)',
-  '/todos-test(.*)'
+  '/todos-test(.*)',
+  '/(app)(.*)',  // Protecting everything in (app) folder
 ]);
 
-export default clerkMiddleware(async (auth, req) => {
+export default clerkMiddleware(async (auth: any, req: NextRequest) => {
   // First check if the page being requested is a authorization-protected route (most restrictive)
   if (isAuthorizationProtectedRoute(req)) {
-    await auth.protect((has) => {
+    await auth.protect((has: any) => {
       return has({ permission: 'org:admin:example1' }) || has({ permission: 'org:admin:example2' })
     });
   }
