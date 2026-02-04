@@ -2,17 +2,37 @@
 // This function is passed into app/(app)/layout.tsx as the children prop.
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
-import { getTodosForUser } from '@/lib/supabase/todos'
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 export default function TodosPage() {
+  const queryClient = useQueryClient()
+  const [title, setTitle] = useState('')
+
+  // Fetch todos
   const { data: todos, isLoading, error } = useQuery({
     queryKey: ['todos'],
     queryFn: async () => {
-      // fetch from the server
       const res = await fetch('/api/todos')
       if (!res.ok) throw new Error('Failed to fetch todos')
       return res.json()
+    },
+  })
+
+  // Mutation to create todo
+  const createTodo = useMutation({
+    mutationFn: async (newTitle: string) => {
+      const res = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: newTitle }),
+      })
+      if (!res.ok) throw new Error('Failed to create todo')
+      return res.json()
+    },
+    onSuccess: (data) => {
+      // Refetch todos or optimistically update cache
+      queryClient.invalidateQueries({ queryKey: ['todos'] })
     },
   })
 
@@ -20,20 +40,44 @@ export default function TodosPage() {
   if (error) return <div>Error loading todos: {(error as Error).message}</div>
 
   return (
-    <div className="space-y-2">
-      {todos?.length === 0 && <div>No todos yet!</div>}
-      {todos?.map((todo: any) => (
-        <div
-          key={todo.id}
-          className="p-4 border rounded flex justify-between items-center"
+    <div className="space-y-4">
+      {/* Create todo form */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!title) return
+          createTodo.mutate(title)
+          setTitle('')
+        }}
+        className="flex gap-2"
+      >
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="New todo"
+          className="border rounded p-2 flex-1"
+        />
+        <button
+          type="submit"
+          className="bg-[#6c47ff] text-white px-4 rounded"
         >
-          <div>
-            <div className="font-medium">{todo.title}</div>
-            {todo.description && <div className="text-sm">{todo.description}</div>}
+          Add
+        </button>
+      </form>
+
+      {/* List of todos */}
+      <div className="space-y-2">
+        {todos?.length === 0 && <div>No todos yet!</div>}
+        {todos?.map((todo: any) => (
+          <div
+            key={todo.id}
+            className="p-4 border rounded flex justify-between items-center"
+          >
+            <div>{todo.title}</div>
           </div>
-          <div className="text-xs text-gray-500">{new Date(todo.created_at).toLocaleString()}</div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   )
 }

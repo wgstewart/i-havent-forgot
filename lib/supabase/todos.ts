@@ -21,3 +21,28 @@ export async function getTodosForUser() {
 
   return data
 }
+
+export async function addTodoForUser(
+  title: string,
+  description?: string,
+  userId?: string // <-- add userId parameter
+) {
+  const supabase = await createSupabaseServerClient()
+
+  const { data, error } = await supabase
+    .from('todos')
+    .insert({
+      title,
+      description,
+      user_id: userId, // <-- explicitly pass Clerk user ID
+    })
+    .select() // return inserted row
+
+  if (error) {
+    console.error('Error creating todo:', error)
+    throw error
+  }
+
+
+  return data[0] // return the newly inserted todo
+}
