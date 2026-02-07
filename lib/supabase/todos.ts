@@ -5,6 +5,8 @@
 // actually just via this method where I have a function defined here that uses the supabase client. 
 import { createSupabaseServerClient } from './server'
 
+// This is a server-side function that client code cannot call directly.
+// Instead, client code calls an API route (e.g., app/api/todos/route.ts) that in turn calls this function.
 export async function getTodosForUser() {
   const supabase = await createSupabaseServerClient()
 
@@ -24,8 +26,7 @@ export async function getTodosForUser() {
 
 export async function addTodoForUser(
   title: string,
-  description?: string,
-  userId?: string // <-- add userId parameter
+  description?: string
 ) {
   const supabase = await createSupabaseServerClient()
 
@@ -34,7 +35,6 @@ export async function addTodoForUser(
     .insert({
       title,
       description,
-      user_id: userId, // <-- explicitly pass Clerk user ID
     })
     .select() // return inserted row
 
