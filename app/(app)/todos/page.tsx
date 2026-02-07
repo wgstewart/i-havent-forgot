@@ -36,6 +36,38 @@ export default function TodosPage() {
     },
   })
 
+  // Mutation to update todo
+  const updateTodo = useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: { title?: string; description?: string } }) => {
+      const res = await fetch('/api/todos', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, updates }),
+      })
+      if (!res.ok) throw new Error('Failed to update todo')
+      return res.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['todos'] })
+    },
+  }) 
+
+  // Mutation to delete todo
+  const deleteTodo = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch('/api/todos', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      })
+      if (!res.ok) throw new Error('Failed to delete todo')
+      return res.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['todos'] })
+    },
+  })
+
   if (isLoading) return <div>Loading todos...</div>
   if (error) return <div>Error loading todos: {(error as Error).message}</div>
 
