@@ -29,7 +29,7 @@
 // })
 
 import { NextResponse } from 'next/server'
-import { getTodosForUser, addTodoForUser } from '@/lib/supabase/todos'
+import { getTodosForUser, addTodoForUser, updateTodoForUser, deleteTodoForUser } from '@/lib/supabase/todos'
 
 export async function GET() {
   try {
