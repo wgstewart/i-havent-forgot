@@ -29,7 +29,7 @@
 // })
 
 import { NextResponse } from 'next/server'
-import { getTodosForUser, addTodoForUser, updateTodoForUser, deleteTodoForUser} from '@/lib/supabase/todos'
+import { getTodosForUser, addTodoForUser, updateTodoForUser, deleteTodoForUser } from '@/lib/supabase/todos'
 
 export async function GET() {
   try {
@@ -56,4 +56,22 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PUT(req: Request) {
+  const { id, updates } = await req.json()
+  try {
+    const updated = await updateTodoForUser(id, updates)
+    return NextResponse.json(updated)
+  } catch {
+    return NextResponse.json({ error: 'Failed to update todo' }, { status: 500 })
+  }
+}
 
+export async function DELETE(req: Request) {
+  const { id } = await req.json()
+  try {
+    const deleted = await deleteTodoForUser(id)
+    return NextResponse.json(deleted)
+  } catch {
+    return NextResponse.json({ error: 'Failed to delete todo' }, { status: 500 })
+  }
+}

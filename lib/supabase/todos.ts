@@ -46,3 +46,42 @@ export async function addTodoForUser(
 
   return data[0] // return the newly inserted todo
 }
+
+export async function updateTodoForUser(
+  id : string,
+  updates : { title?: string; description?: string } // updates is an object that can have an optional title and/or description
+) {
+  const supabase = await createSupabaseServerClient()
+
+  const { data, error } = await supabase
+    .from('todos')
+    .update(updates)
+    .eq('id', id)
+    .select() // return updated row
+
+  if (error) {
+    console.error('Error updating todo:', error)
+    throw error
+  }
+  
+  return data[0] // return the updated todo
+}
+
+export async function deleteTodoForUser(id: string) {
+  
+  const supabase = await createSupabaseServerClient()
+
+  const { data, error } = await supabase
+    .from('todos')
+    .delete()
+    .eq('id', id)
+    .select() // return deleted row
+
+  if (error) {
+    console.error('Error deleting todo:', error)
+    throw error
+  }
+
+  return data[0] // return the deleted todo
+}
+

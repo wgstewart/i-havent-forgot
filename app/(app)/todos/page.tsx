@@ -32,6 +32,39 @@ So it triggers this function in /api/todos/
 export async function GET() { ... }
 */
 
+// Each instance of queryClient has a cache of data (see const queryClient = useQueryClient()). Each queryClient
+// instance is specific to a user's session. After any fetch from the database, the todos are stored in the cache 
+// under the key ['todos'], see queryKey: ['todos'] in the fetch todos block. And I think for some page reloads the 
+// component uses the cached data to display whatever it wants to display (not the returned data directly) -- a cli-
+// ent component asked for the cached data under the 'todos' queryKey, React Query will just return the cached data.
+// When a useMutation is performed (add, update, delete), the mutationFn makes a Web API request to the the server
+// and the supabase database is updated. If Sir QueryClient gets a Web API response that the POST/PUT/DELETE request 
+// was successful, it marks the todos data in the cache as outdated. It's like ooo a part of my 'todos' cache was
+// marked as stale, let me check if any active compenents (such as TodosPage) are using the 'todos' queryKey. Oh, 
+// TodosPage uses it (see See const { data: todos, isLoading, error } = useQuery({... }). ... Let me call the queryFn 
+// associated with that queryKey. This will send a new request to the server to fetch and send back the updated list 
+// of todos, which will then update the cache. When cache under a certain queryKey is updated, all client components 
+// using that queryKey are notified that they can now grab updated cache data to render.
+
+// Above is how it works without optimistic updates. With optimistic updates, the Sir QueryClient updates the cache 
+// immediately after mutationFn is called. The POST request is obviously still made and the cache marked outdated 
+// and the queryFn then called which makes the GET request and the results of that are used to update the cache again,
+// hopefully with the same data as the optimistic update and the UI components re-render. If the POST failed the cache 
+// would be updated with the correct data from the GET request and the UI re-rendered again to reflect that. 
+// I'm not implementing optimistic updates right now, but just keep them in mind. 
+
+// realtime sync with Supabase is where the server side code would subscribe to essentially a broadcast from the actual
+// supabase database letting subscriber clients know whenever data in the database changes. Then the client would call 
+// queryClient.invalidateQueries(['todos']) to mark the cache as stale and trigger a refetch. This is for collaborative
+// sites like Google Docs or even Twitter where your UI wants to get real time updates from the database when those
+// updates are made by other users. It makes you realize how in this set up, new database fetches are only triggered by
+// maybe a page refresh or the single user wanting to make a change and calling mutationFn.
+
+// Sir UI Component wants elephants data from the database --> Sir QueryClient is like Oh! let me clear out a section
+// of my cache so that we can hold that elephants data for you, love. Cache: |    ,    ,    ,[elephants data],   ,   |
+// And then Sir QueryClient is like, I will create this mutationFn for you to call and a queryFn for me to call when I 
+// must update (or confirm optimistic updates to) the elephants cache.
+
 'use client'
 
 import { useState } from 'react'
@@ -44,38 +77,7 @@ export default function TodosPage() {
 
   // Fetch todos
   const { data: todos, isLoading, error } = useQuery({
-    queryKey: ['todos'], // Each instance of queryClient has a cache of data. Each queryClient instance is specific to
-    // a user's session. After the first fetch, the todos are stored in the cache under the key ['todos']. And the 
-    // component uses the cached data to display whatever it wants to display (not the returned data directly). Until 
-    // the cache is marked as out of date, every time a client component calls 'todos' queryKey, React Query will just
-    // return the cached data. When a useMutation is performed, the mutationFn makes a Web API request to the the server
-    // and data is added to the supabase database. If Sir QueryClient gets a Web API response that the POST request was
-    // successful, they mark the relevant data in the cache as outdated. Then they're like ooo a part of my cache was 
-    // marked as stale, how embarassing! Let me check if any active compenents (such as TodosPage) are using the queryKey
-    // that was marked as stale! Oh no! TodosPage uses it (see {/* List of todos */}) in the html, using todos data which
-    // is returned by the useQuery hook containing the queryKey ['todos']. See const { data: todos, isLoading, error } = 
-    // useQuery({... }). ... Let me call the queryFn associated with that queryKey. This will send a new request to the 
-    // server to fetch and send back the updated list of todos, which will then update the cache. When cache under a ce-
-    // rtain queryKey is updated, all client components using that queryKey are notified and the UI is re-rendered.
-
-    // Above is how it works without optimistic updates. With optimistic updates, the Sir QueryClient updates the cache 
-    // immediately after mutationFn is called. The POST request is obviously still made and the cache marked outdated 
-    // and the queryFn then called which makes the GET request and the results of that are used to update the cache again,
-    // hopefully with the same data as the optimistic update and the UI components re-render. If the POST failed the cache 
-    // would be updated with the correct data from the GET request and the UI re-rendered again to reflect that. 
-    // I'm not implementing optimistic updates right now, but just keep them in mind. 
-
-    // realtime sync with Supabase is where the server side code would subscribe to essentially a broadcast from the actual
-    // supabase database letting subscriber clients know whenever data in the database changes. Then the client would call 
-    // queryClient.invalidateQueries(['todos']) to mark the cache as stale and trigger a refetch. This is for collaborative
-    // sites like Google Docs or even Twitter where your UI wants to get real time updates from the database when those
-    // updates are made by other users. It makes you realize how in this set up, new database fetches are only triggered by
-    // maybe a page refresh or the single user wanting to make a change and calling mutationFn.
-
-    // Sir UI Component wants elephants data from the database --> Sir QueryClient is like Oh! let me clear out a section
-    // of my cache so that we can hold that elephants data for you, love. Cache: |    ,    ,    ,[elephants data],   ,   |
-    // And then Sir QueryClient is like, I will create this mutationFn for you to call and a queryFn for me to call when I 
-    // must update (or confirm optimistic updates to) the elephants cache.
+    queryKey: ['todos'], 
     queryFn: async () => {
       const res = await fetch('/api/todos')
       if (!res.ok) throw new Error('Failed to fetch todos')
@@ -100,6 +102,38 @@ export default function TodosPage() {
       // any component that uses the ['todos'] queryKey? If so,
       // refresh data by calling queryFn again.
       queryClient.invalidateQueries({ queryKey: ['todos'] }) 
+    },
+  })
+
+  // Mutation to update todo
+  const updateTodo = useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: { title?: string; description?: string } }) => {
+      const res = await fetch('/api/todos', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, updates }),
+      })
+      if (!res.ok) throw new Error('Failed to update todo')
+      return res.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['todos'] })
+    },
+  }) 
+
+  // Mutation to delete todo
+  const deleteTodo = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch('/api/todos', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      })
+      if (!res.ok) throw new Error('Failed to delete todo')
+      return res.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['todos'] })
     },
   })
 
@@ -135,17 +169,76 @@ export default function TodosPage() {
       </form>
 
       {/* List of todos */}
-      <div className="space-y-2">
-        {todos?.length === 0 && <div>No todos yet!</div>} // todos is the data returned from the useQuery hook as data: todos
-        {todos?.map((todo: any) => (
-          <div
-            key={todo.id}
-            className="p-4 border rounded flex justify-between items-center"
-          >
-            <div>{todo.title}</div>
-          </div>
-        ))}
+<div className="space-y-2">
+  {todos?.length === 0 && <div>No todos yet!</div>}
+
+  {todos?.map((todo: any) => (
+    <div
+      key={todo.id}
+      className="p-4 border rounded flex flex-col gap-2"
+    >
+      {/* Top row */}
+      <div className="flex justify-between items-center">
+        <div className="font-medium">{todo.title}</div>
+
+        {/* Delete button ONLY */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            deleteTodo.mutate(todo.id)
+          }}
+          className="bg-red-500 text-black px-3 py-1 rounded"
+        >
+          Delete
+        </button>
       </div>
+
+      {/* Update section */}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          placeholder="Update title"
+          className="border rounded p-2 flex-1"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              const newTitle = (e.target as HTMLInputElement).value
+              if (!newTitle) return
+
+              updateTodo.mutate({
+                id: todo.id,
+                updates: { title: newTitle },
+              })
+
+              ;(e.target as HTMLInputElement).value = ''
+            }
+          }}
+        />
+
+        <button
+          type="button"
+          onClick={(e) => {
+            const input =
+              e.currentTarget.previousElementSibling as HTMLInputElement
+
+            const newTitle = input.value
+            if (!newTitle) return
+
+            updateTodo.mutate({
+              id: todo.id,
+              updates: { title: newTitle },
+            })
+
+            input.value = ''
+          }}
+          className="bg-blue-500 text-black px-3 rounded"
+        >
+          Update
+        </button>
+      </div>
+    </div>
+  ))}
+</div>
     </div>
   )
 }
