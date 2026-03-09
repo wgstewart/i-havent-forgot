@@ -1,5 +1,37 @@
-// server component.
-// This function is passed into app/(app)/layout.tsx as the children prop.
+// client component.
+/*
+This function is passed into app/(app)/layout.tsx as the children prop.
+
+useQuery is a hook that fetches data and caches it.
+queryKey: ['todos'] → uniquely identifies this query in the cache.
+queryFn → the function that actually fetches data; here it calls your API route (/api/todos → GET).
+React Query automatically tracks:
+  - Loading state → isLoading is true while the fetch is in progress
+  - Error state → error contains any error thrown during the fetch
+  - Cached data → if you visit this page again, React Query can return the cached todos instantly without hitting the network
+When the fetch succeeds, data contains the todos (renamed to todos in your destructuring).
+Key point: useQuery does not know anything about Supabase — it just calls your API. Supabase is only on the server side (/api/todos/route.ts).
+
+
+useMutation is a hook for changing data, e.g., creating, updating, deleting.
+mutationFn → the async function that actually performs the mutation; here it POSTs a new todo to /api/todos.
+onSuccess → callback that runs when the mutation succeeds:
+  - queryClient.invalidateQueries(['todos']) tells React Query: “the todos have changed, go refetch them”
+  - This ensures your UI shows the new todo immediately without manual page refresh.
+
+
+That fetch('/api/todos') is directly calling the GET function in /api/todos/route.ts. It’s 
+referencing the filepath to the api route it wants to communicate with/envoke. 
+
+fetch('/api/todos') is a normal browser fetch and expanded, it is: 
+fetch('http://localhost:3000/api/todos', {
+   method: 'GET'
+})
+But because the default method is GET, we can just do fetch('/api/todos').
+So it triggers this function in /api/todos/
+export async function GET() { ... }
+*/
+
 'use client'
 
 import { useState } from 'react'
@@ -7,11 +39,43 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 export default function TodosPage() {
   const queryClient = useQueryClient()
-  const [title, setTitle] = useState('')
+  const [title, setTitle] = useState('')  // creates a local state variable, title, that can be used in the javascript
+                                          // and updated with setTittle.
 
   // Fetch todos
   const { data: todos, isLoading, error } = useQuery({
-    queryKey: ['todos'],
+    queryKey: ['todos'], // Each instance of queryClient has a cache of data. Each queryClient instance is specific to
+    // a user's session. After the first fetch, the todos are stored in the cache under the key ['todos']. And the 
+    // component uses the cached data to display whatever it wants to display (not the returned data directly). Until 
+    // the cache is marked as out of date, every time a client component calls 'todos' queryKey, React Query will just
+    // return the cached data. When a useMutation is performed, the mutationFn makes a Web API request to the the server
+    // and data is added to the supabase database. If Sir QueryClient gets a Web API response that the POST request was
+    // successful, they mark the relevant data in the cache as outdated. Then they're like ooo a part of my cache was 
+    // marked as stale, how embarassing! Let me check if any active compenents (such as TodosPage) are using the queryKey
+    // that was marked as stale! Oh no! TodosPage uses it (see {/* List of todos */}) in the html, using todos data which
+    // is returned by the useQuery hook containing the queryKey ['todos']. See const { data: todos, isLoading, error } = 
+    // useQuery({... }). ... Let me call the queryFn associated with that queryKey. This will send a new request to the 
+    // server to fetch and send back the updated list of todos, which will then update the cache. When cache under a ce-
+    // rtain queryKey is updated, all client components using that queryKey are notified and the UI is re-rendered.
+
+    // Above is how it works without optimistic updates. With optimistic updates, the Sir QueryClient updates the cache 
+    // immediately after mutationFn is called. The POST request is obviously still made and the cache marked outdated 
+    // and the queryFn then called which makes the GET request and the results of that are used to update the cache again,
+    // hopefully with the same data as the optimistic update and the UI components re-render. If the POST failed the cache 
+    // would be updated with the correct data from the GET request and the UI re-rendered again to reflect that. 
+    // I'm not implementing optimistic updates right now, but just keep them in mind. 
+
+    // realtime sync with Supabase is where the server side code would subscribe to essentially a broadcast from the actual
+    // supabase database letting subscriber clients know whenever data in the database changes. Then the client would call 
+    // queryClient.invalidateQueries(['todos']) to mark the cache as stale and trigger a refetch. This is for collaborative
+    // sites like Google Docs or even Twitter where your UI wants to get real time updates from the database when those
+    // updates are made by other users. It makes you realize how in this set up, new database fetches are only triggered by
+    // maybe a page refresh or the single user wanting to make a change and calling mutationFn.
+
+    // Sir UI Component wants elephants data from the database --> Sir QueryClient is like Oh! let me clear out a section
+    // of my cache so that we can hold that elephants data for you, love. Cache: |    ,    ,    ,[elephants data],   ,   |
+    // And then Sir QueryClient is like, I will create this mutationFn for you to call and a queryFn for me to call when I 
+    // must update (or confirm optimistic updates to) the elephants cache.
     queryFn: async () => {
       const res = await fetch('/api/todos')
       if (!res.ok) throw new Error('Failed to fetch todos')
@@ -30,9 +94,12 @@ export default function TodosPage() {
       if (!res.ok) throw new Error('Failed to create todo')
       return res.json()
     },
-    onSuccess: (data) => {
-      // Refetch todos or optimistically update cache
-      queryClient.invalidateQueries({ queryKey: ['todos'] })
+    onSuccess: (data) => { // not using 'data' right now but it contains the API response of the newly created todo
+      // Refetch todos or optimistically update cache.
+      // Marks ['todos'] as stale, React Query checks, is there 
+      // any component that uses the ['todos'] queryKey? If so,
+      // refresh data by calling queryFn again.
+      queryClient.invalidateQueries({ queryKey: ['todos'] }) 
     },
   })
 
@@ -78,8 +145,9 @@ export default function TodosPage() {
         onSubmit={(e) => {
           e.preventDefault()
           if (!title) return
-          createTodo.mutate(title)
-          setTitle('')
+          createTodo.mutate(title) // Call mutationFn with title as the argument
+          setTitle('')             // Immediately set title to empty string after calling mutate. The input field will be cleared 
+                                   // right after submission, even before API response comes back. This is an optimistic update.
         }}
         className="flex gap-2"
       >
@@ -100,7 +168,7 @@ export default function TodosPage() {
 
       {/* List of todos */}
       <div className="space-y-2">
-        {todos?.length === 0 && <div>No todos yet!</div>}
+        {todos?.length === 0 && <div>No todos yet!</div>} // todos is the data returned from the useQuery hook as data: todos
         {todos?.map((todo: any) => (
           <div
             key={todo.id}
