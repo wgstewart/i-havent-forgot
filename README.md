@@ -1,50 +1,192 @@
-# World At Your Fingertips App 
+# ☝️ IHaventForgot App
 
-A modern, full-stack task/project management application with user authentication and real-time data,
-built to explore modern web development best practices.
+A modern, fullstack todo application built as a learning project to explore core web development concepts including user authentication, database integration, frontend/backend communication, and deployment workflows.
 
-**Tech Stack**
-- Next.js (App Router)
-- TypeScript
-- Tailwind CSS + shadcn/ui
-- Supabase (Postgres + RLS)
-- Clerk (Authentication)
-- React Query
-- Vercel (CI/CD & Hosting)
+---
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## 🎯 Project Purpose
 
-## Getting Started
+This project was built to gain practical experience with:
 
-First, run the development server:
+- **User authentication** — implementing sign-up, sign-in, and protected routes
+- **Backend databases** — designing schemas, writing queries, and enforcing data security with Row-Level Security
+- **Frontend development** — building UIs with React/Next.js, component libraries, and animations
+- **Full-stack communication** — connecting a React frontend to a Supabase backend via React Query
+- **Networking & DevOps** — deploying to Vercel, setting up CI/CD pipelines, and managing environment configuration
+- **Modern tooling** — working with TypeScript, ESLint, Prettier, pnpm, and GitHub Actions
+
+---
+
+## 🛠️ Tech Stack
+
+### Frontend
+| Tool | Purpose |
+|------|---------|
+| [Next.js 15](https://nextjs.org/) | React framework with App Router |
+| [TypeScript](https://www.typescriptlang.org/) | Type-safe JavaScript |
+| [Tailwind CSS](https://tailwindcss.com/) | Utility-first styling |
+| [shadcn/ui](https://ui.shadcn.com/) + [Radix UI](https://www.radix-ui.com/) | Accessible component primitives |
+| [Framer Motion](https://www.framer.com/motion/) | Animations |
+| [React Query (TanStack)](https://tanstack.com/query) | Data fetching, caching, and optimistic updates |
+
+### Backend
+| Tool | Purpose |
+|------|---------|
+| [Supabase](https://supabase.com/) | Postgres database + API layer (PostgREST/RPC) |
+| Supabase Row-Level Security (RLS) | Per-user data access policies |
+| Supabase Functions | Optional server-side logic |
+
+### Authentication
+| Tool | Purpose |
+|------|---------|
+| [Clerk](https://clerk.com/) | User auth with headless UI mode; maps to Supabase user context |
+
+### Hosting & DevOps
+| Tool | Purpose |
+|------|---------|
+| [Vercel](https://vercel.com/) | Next.js hosting + serverless functions |
+| [GitHub](https://github.com/) | Version control |
+| GitHub → Vercel | CI/CD: automatic preview deployments on every push |
+| GitHub Actions | Optional automation workflows |
+
+### Tooling
+- **ESLint + Prettier** — linting and formatting
+- **pnpm / npm** — package management
+
+---
+
+## 🗺️ Project Phases
+
+### Phase 0 — Planning & Environment Setup
+- Created GitHub repository
+- Installed Node.js and pnpm
+- Initialized Next.js 15 app with TypeScript
+- Configured Tailwind CSS and shadcn/ui
+- Initialized Supabase project
+  - Used Supabase's new **Publishable Key** (instead of the legacy anon public key)
+  - Private Key deferred until needed
+- Created Clerk project and connected it to the Next.js app
+- Deployed skeleton app to Vercel — CI/CD pipeline now active
+
+### Phase 1 — Backend Foundation
+- Designed database schema in Supabase
+- Configured Row-Level Security (RLS)
+- Wrote policies to ensure users can only access their own data
+- Set up optional RPCs for custom business logic
+
+### Phase 2 — Auth Integration
+- Implemented Clerk Provider in root layout
+- Added sign-up / sign-in routes
+- Configured middleware to protect authenticated routes
+- Created a server-side helper to map Clerk users → Supabase users
+- Ensured `user_id` is correctly passed into all database queries
+- Seeded test data as an authenticated user
+
+### Phase 3 — Core App Features
+- Built base UI layout (sidebar, header)
+- Created the Todos page
+- Connected to Supabase via React Query
+- Implemented full CRUD: create, read, update, delete
+- Added optimistic updates for snappy UX
+- Added optional realtime sync via Supabase Channels
+
+### Phase 4 — UI/UX Enhancements
+- Built a consistent design system (colors, spacing, typography)
+- Styled components with Tailwind CSS and shadcn/ui
+- Added animations and transitions with Framer Motion
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+
+- pnpm (or npm)
+- A [Supabase](https://supabase.com/) project
+- A [Clerk](https://clerk.com/) project
+
+### Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Clone the repository
+git clone https://github.com/your-username/your-repo-name.git
+cd your-repo-name
+
+# Install dependencies
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env.local` file in the root of the project:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 
-## Learn More
+# Clerk
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+CLERK_SECRET_KEY=your_clerk_secret_key
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Run the Development Server
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📁 Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+├── app/                  # Next.js App Router pages and layouts
+│   ├── layout.tsx        # Root layout with Clerk Provider
+│   ├── page.tsx          # Home page
+│   └── todos/            # Todos feature route
+├── components/           # Reusable UI components
+├── lib/                  # Utilities, Supabase client, helpers
+├── middleware.ts         # Auth-protected route config (Clerk)
+├── public/               # Static assets
+└── .env.local            # Local environment variables (gitignored)
+```
+
+---
+
+## 🔐 Authentication & Security
+
+- Authentication is handled by **Clerk** with headless UI mode for full design control
+- Every authenticated Clerk user is mapped to a corresponding Supabase user context on the server
+- **Row-Level Security (RLS)** is enabled on all Supabase tables — users can only read and write their own data
+- The Supabase **Publishable Key** is used for client-side access; the Private Key is reserved for privileged server-side operations if needed
+
+---
+
+## 🌐 Deployment
+
+This app is deployed on **Vercel** with automatic CI/CD:
+
+1. Push to any branch → Vercel generates a **preview deployment**
+2. Merge to `main` → Vercel deploys to **production**
+
+No manual deploy steps required.
+
+---
+
+## 📚 Key Learnings
+
+- Setting up a **monolithic fullstack app** using Next.js App Router with both client and server components
+- Enforcing **data isolation** at the database level using Supabase RLS policies
+- Bridging **third-party auth (Clerk)** with a backend database (Supabase) via server-side user mapping
+- Using **React Query** for data fetching, cache invalidation, and optimistic UI updates
+- Configuring **CI/CD** from GitHub to Vercel for seamless preview and production deployments
+- Working with **TypeScript** throughout a real project to catch bugs at compile time
+
+---
+
+## 📄 License
+
+This project is for personal learning purposes. Feel free to use it as a reference.
