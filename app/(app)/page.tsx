@@ -72,8 +72,18 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 export default function TodosPage() {
   const queryClient = useQueryClient()
-  const [title, setTitle] = useState('')  // creates a local state variable, title, that can be used in the javascript
+  const [titleAsItsBeingEdited, setTitle] = useState('')  // creates a local state variable, title, that can be used in the javascript
                                           // and updated with setTittle.
+  
+  const [hoveredId, setHoveredId] = useState<string | null>(null)   // CSS-only hover can't conditionally render elements so 
+                                                                    // we use hoveredId to track which todo is being hovered and 
+                                                                    // show the delete button when hoveredId matches the todo's id.
+
+  const [editingId, setEditingId] = useState<string | null>(null)   // CSS-only hover can't conditionally render elements so we
+                                                                    // use editingId to track which todo is being edited and show
+                                                                    // the input when editingId matches the todo's id.
+  const [valueAsItsBeingEdited, setvalueAsItsBeingEdited] = useState('')              // stores the current value of the edit input. when user clicks
+                                                                    //  a todo title, we set editingId to that todo's id and pre-fill
 
   // Fetch todos
   const { data: todos, isLoading, error } = useQuery({
@@ -137,6 +147,27 @@ export default function TodosPage() {
     },
   })
 
+  // called when user clicks on a todo title. sets editingId to this todo's id (which triggers
+  // the input to render in place of the title) and pre-fills valueAsItsBeingEdited with the current title.
+  const handleTitleClick = (todo: any) => {
+    setEditingId(todo.id)
+    setvalueAsItsBeingEdited(todo.title)
+  }
+
+  // called on every keypress while the edit input is focused.
+  // if Enter is pressed, fire the update mutation and exit edit mode by setting editingId back to null.
+  // if Escape is pressed, cancel and exit edit mode without saving.
+  const handleEditKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, id: string) => {
+    if (e.key === 'Enter') {
+      if (!valueAsItsBeingEdited.trim()) return           // don't allow saving an empty title
+      updateTodo.mutate({ id, updates: { title: valueAsItsBeingEdited } })
+      setEditingId(null)                         // exit edit mode
+    }
+    if (e.key === 'Escape') {
+      setEditingId(null)                         // cancel edit without saving
+    }
+  }
+
   if (isLoading) return <div>Loading todos...</div>
   if (error) return <div>Error loading todos: {(error as Error).message}</div>
 
@@ -146,8 +177,8 @@ export default function TodosPage() {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (!title) return
-          createTodo.mutate(title) // Call mutationFn with title as the argument
+          if (!titleAsItsBeingEdited) return
+          createTodo.mutate(titleAsItsBeingEdited) // Call mutationFn with title as the argument
           setTitle('')             // Immediately set title to empty string after calling mutate. The input field will be cleared 
                                    // right after submission, even before API response comes back. This is an optimistic update.
         }}
@@ -155,90 +186,76 @@ export default function TodosPage() {
       >
         <input
           type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          value={titleAsItsBeingEdited} 
+          onChange={(e) => setTitle(e.target.value)} // update title state as user types
           placeholder="New todo"
           className="border rounded p-2 flex-1"
         />
         <button
           type="submit"
-          className="bg-[#6c47ff] text-white px-4 rounded"
+          className="text-[#2f2117] px-4 rounded border border-[#34261c] hover:bg-[#483728] hover:text-white transition"
         >
           Add
         </button>
       </form>
 
       {/* List of todos */}
-<div className="space-y-2">
-  {todos?.length === 0 && <div>No todos yet!</div>}
+      <div className="space-y-2">
+        {todos?.length === 0 && <div>No todos yet!</div>}
 
-  {todos?.map((todo: any) => (
-    <div
-      key={todo.id}
-      className="p-4 border rounded flex flex-col gap-2"
-    >
-      {/* Top row */}
-      <div className="flex justify-between items-center">
-        <div className="font-medium">{todo.title}</div>
+        {todos?.map((todo: any) => (
+          // NEW: simplified row — just the title (or input) and delete button side by side.
+          // removed the separate update input row that was below each todo.
+          <div
+            key={todo.id}
+            className="text-[#2f2117] p-4 border rounded flex justify-between items-center gap-2"
+            onMouseEnter={() => setHoveredId(todo.id)}   // set hoveredId when mouse enters this row
+            onMouseLeave={() => setHoveredId(null)}       // clear hoveredId when mouse leaves this row
+          >
+            {/* Whether or not this todo's id matches the editingId value (is a todo that's currently being edited) 
+                render either an input (edit mode) or a plain span (view mode)
+             */}
+            {editingId === todo.id ? (
+              // EDIT MODE: renders when this todo's id matches editingId
+              <input
+                autoFocus                                         // automatically focuses the input when it appears
+                value={valueAsItsBeingEdited}                              // controlled input tied to valueAsItsBeingEdited state
+                onChange={(e) => setvalueAsItsBeingEdited(e.target.value)} // update valueAsItsBeingEdited as user types
+                onKeyDown={(e) => handleEditKeyDown(e, todo.id)}  // handle Enter and Escape
+                onBlur={() => setEditingId(null)}                 // exit edit mode if user clicks away without saving
+                className="outline-none font-medium text-[#2f2117] bg-transparent px-2 py-0.5" // subtle underline style for the input
+                size={valueAsItsBeingEdited.length || 1}              
+              />
+            ) : (
+              // VIEW MODE: renders normally. hovering shows an underline and saddle brown color
+              // as a visual cue that it's clickable. clicking switches to edit mode.
+              <span
+                onClick={() => handleTitleClick(todo)}
+                className="font-medium text-[#2f2117] cursor-pointer border border-transparent rounded-md px-2 py-0.5 hover:border-[#6B4F3A] transition-all inline"
+              >
+                {todo.title}
+              </span>
+            )}
 
-        {/* Delete button ONLY */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            deleteTodo.mutate(todo.id)
-          }}
-          className="bg-red-500 text-black px-3 py-1 rounded"
-        >
-          Delete
-        </button>
-      </div>
-
-      {/* Update section */}
-      <div className="flex gap-2">
-        <input
-          type="text"
-          placeholder="Update title"
-          className="border rounded p-2 flex-1"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              const newTitle = (e.target as HTMLInputElement).value
-              if (!newTitle) return
-
-              updateTodo.mutate({
-                id: todo.id,
-                updates: { title: newTitle },
-              })
-
-              ;(e.target as HTMLInputElement).value = ''
+            {/* Whether or not you're hovering over this todo block, either render or do no render the 
+            delete x button
+            */}
+            {hoveredId === todo.id && editingId !== todo.id ? (
+                <button
+                  type="button"
+                  onClick={() => deleteTodo.mutate(todo.id)}
+                  className="text-[#a39890] px-1 hover:text-[#605851] transition"
+                >
+                  x
+                </button>
+              ) : (
+                // invisible placeholder to keep layout stable when delete button is hidden
+                <div className="px-1 invisible">x</div>)
             }
-          }}
-        />
 
-        <button
-          type="button"
-          onClick={(e) => {
-            const input =
-              e.currentTarget.previousElementSibling as HTMLInputElement
-
-            const newTitle = input.value
-            if (!newTitle) return
-
-            updateTodo.mutate({
-              id: todo.id,
-              updates: { title: newTitle },
-            })
-
-            input.value = ''
-          }}
-          className="bg-blue-500 text-black px-3 rounded"
-        >
-          Update
-        </button>
+          </div>
+        ))}
       </div>
-    </div>
-  ))}
-</div>
     </div>
   )
 }
