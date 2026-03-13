@@ -1,0 +1,244 @@
+// client component.
+/*
+This function is passed into app/(app)/layout.tsx as the children prop.
+
+useQuery is a hook that fetches data and caches it.
+queryKey: ['todos'] → uniquely identifies this query in the cache.
+queryFn → the function that actually fetches data; here it calls your API route (/api/todos → GET).
+React Query automatically tracks:
+  - Loading state → isLoading is true while the fetch is in progress
+  - Error state → error contains any error thrown during the fetch
+  - Cached data → if you visit this page again, React Query can return the cached todos instantly without hitting the network
+When the fetch succeeds, data contains the todos (renamed to todos in your destructuring).
+Key point: useQuery does not know anything about Supabase — it just calls your API. Supabase is only on the server side (/api/todos/route.ts).
+
+
+useMutation is a hook for changing data, e.g., creating, updating, deleting.
+mutationFn → the async function that actually performs the mutation; here it POSTs a new todo to /api/todos.
+onSuccess → callback that runs when the mutation succeeds:
+  - queryClient.invalidateQueries(['todos']) tells React Query: “the todos have changed, go refetch them”
+  - This ensures your UI shows the new todo immediately without manual page refresh.
+
+
+That fetch('/api/todos') is directly calling the GET function in /api/todos/route.ts. It’s 
+referencing the filepath to the api route it wants to communicate with/envoke. 
+
+fetch('/api/todos') is a normal browser fetch and expanded, it is: 
+fetch('http://localhost:3000/api/todos', {
+   method: 'GET'
+})
+But because the default method is GET, we can just do fetch('/api/todos').
+So it triggers this function in /api/todos/
+export async function GET() { ... }
+*/
+
+// Each instance of queryClient has a cache of data (see const queryClient = useQueryClient()). Each queryClient
+// instance is specific to a user's session. After any fetch from the database, the todos are stored in the cache 
+// under the key ['todos'], see queryKey: ['todos'] in the fetch todos block. And I think for some page reloads the 
+// component uses the cached data to display whatever it wants to display (not the returned data directly) -- a cli-
+// ent component asked for the cached data under the 'todos' queryKey, React Query will just return the cached data.
+// When a useMutation is performed (add, update, delete), the mutationFn makes a Web API request to the the server
+// and the supabase database is updated. If Sir QueryClient gets a Web API response that the POST/PUT/DELETE request 
+// was successful, it marks the todos data in the cache as outdated. It's like ooo a part of my 'todos' cache was
+// marked as stale, let me check if any active compenents (such as TodosPage) are using the 'todos' queryKey. Oh, 
+// TodosPage uses it (see See const { data: todos, isLoading, error } = useQuery({... }). ... Let me call the queryFn 
+// associated with that queryKey. This will send a new request to the server to fetch and send back the updated list 
+// of todos, which will then update the cache. When cache under a certain queryKey is updated, all client components 
+// using that queryKey are notified that they can now grab updated cache data to render.
+
+// Above is how it works without optimistic updates. With optimistic updates, the Sir QueryClient updates the cache 
+// immediately after mutationFn is called. The POST request is obviously still made and the cache marked outdated 
+// and the queryFn then called which makes the GET request and the results of that are used to update the cache again,
+// hopefully with the same data as the optimistic update and the UI components re-render. If the POST failed the cache 
+// would be updated with the correct data from the GET request and the UI re-rendered again to reflect that. 
+// I'm not implementing optimistic updates right now, but just keep them in mind. 
+
+// realtime sync with Supabase is where the server side code would subscribe to essentially a broadcast from the actual
+// supabase database letting subscriber clients know whenever data in the database changes. Then the client would call 
+// queryClient.invalidateQueries(['todos']) to mark the cache as stale and trigger a refetch. This is for collaborative
+// sites like Google Docs or even Twitter where your UI wants to get real time updates from the database when those
+// updates are made by other users. It makes you realize how in this set up, new database fetches are only triggered by
+// maybe a page refresh or the single user wanting to make a change and calling mutationFn.
+
+// Sir UI Component wants elephants data from the database --> Sir QueryClient is like Oh! let me clear out a section
+// of my cache so that we can hold that elephants data for you, love. Cache: |    ,    ,    ,[elephants data],   ,   |
+// And then Sir QueryClient is like, I will create this mutationFn for you to call and a queryFn for me to call when I 
+// must update (or confirm optimistic updates to) the elephants cache.
+
+'use client'
+
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+
+export default function TodosPage() {
+  const queryClient = useQueryClient()
+  const [title, setTitle] = useState('')  // creates a local state variable, title, that can be used in the javascript
+                                          // and updated with setTittle.
+
+  const [editingId, setEditingId] = useState<string | null>(null)   // holds the id of the todo currently being edited, or null if none
+  const [editingValue, setEditingValue] = useState('')               // holds the live text value of the input while editing
+
+  // Fetch todos
+  const { data: todos, isLoading, error } = useQuery({
+    queryKey: ['todos'], 
+    queryFn: async () => {
+      const res = await fetch('/api/todos')
+      if (!res.ok) throw new Error('Failed to fetch todos')
+      return res.json()
+    },
+  })
+
+  // Mutation to create todo
+  const createTodo = useMutation({
+    mutationFn: async (newTitle: string) => {
+      const res = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: newTitle }),
+      })
+      if (!res.ok) throw new Error('Failed to create todo')
+      return res.json()
+    },
+    onSuccess: (data) => { // not using 'data' right now but it contains the API response of the newly created todo
+      // Refetch todos or optimistically update cache.
+      // Marks ['todos'] as stale, React Query checks, is there 
+      // any component that uses the ['todos'] queryKey? If so,
+      // refresh data by calling queryFn again.
+      queryClient.invalidateQueries({ queryKey: ['todos'] }) 
+    },
+  })
+
+  // Mutation to update todo
+  const updateTodo = useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: { title?: string; description?: string } }) => {
+      const res = await fetch('/api/todos', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, updates }),
+      })
+      if (!res.ok) throw new Error('Failed to update todo')
+      return res.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['todos'] })
+    },
+  }) 
+
+  // Mutation to delete todo
+  const deleteTodo = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch('/api/todos', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      })
+      if (!res.ok) throw new Error('Failed to delete todo')
+      return res.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['todos'] })
+    },
+  })
+
+  // called when user clicks on a todo title. sets editingId to this todo's id (which triggers
+  // the input to render in place of the title) and pre-fills editingValue with the current title.
+  const handleTitleClick = (todo: any) => {
+    setEditingId(todo.id)
+    setEditingValue(todo.title)
+  }
+
+  // called on every keypress while the edit input is focused.
+  // if Enter is pressed, fire the update mutation and exit edit mode by setting editingId back to null.
+  // if Escape is pressed, cancel and exit edit mode without saving.
+  const handleEditKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, id: string) => {
+    if (e.key === 'Enter') {
+      if (!editingValue.trim()) return           // don't allow saving an empty title
+      updateTodo.mutate({ id, updates: { title: editingValue } })
+      setEditingId(null)                         // exit edit mode
+    }
+    if (e.key === 'Escape') {
+      setEditingId(null)                         // cancel edit without saving
+    }
+  }
+
+  if (isLoading) return <div>Loading todos...</div>
+  if (error) return <div>Error loading todos: {(error as Error).message}</div>
+
+  return (
+    <div className="space-y-4">
+      {/* Create todo form */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!title) return
+          createTodo.mutate(title) // Call mutationFn with title as the argument
+          setTitle('')             // Immediately set title to empty string after calling mutate. The input field will be cleared 
+                                   // right after submission, even before API response comes back. This is an optimistic update.
+        }}
+        className="flex gap-2"
+      >
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="New todo"
+          className="border rounded p-2 flex-1"
+        />
+        <button
+          type="submit"
+          className="bg-[#ca9ef9] text-[#2f2117] px-4 rounded"
+        >
+          Add
+        </button>
+      </form>
+
+      {/* List of todos */}
+      <div className="space-y-2">
+        {todos?.length === 0 && <div>No todos yet!</div>}
+
+        {todos?.map((todo: any) => (
+          // NEW: simplified row — just the title (or input) and delete button side by side.
+          // removed the separate update input row that was below each todo.
+          <div
+            key={todo.id}
+            className="p-4 border rounded flex justify-between items-center gap-2"
+          >
+            {/* Whether or not this todo's id matches the editingId value (is a todo that's currently being edited) 
+                render either an input (edit mode) or a plain span (view mode)
+             */}
+            {editingId === todo.id ? (
+              // EDIT MODE: renders when this todo's id matches editingId
+              <input
+                autoFocus                                         // automatically focuses the input when it appears
+                value={editingValue}                              // controlled input tied to editingValue state
+                onChange={(e) => setEditingValue(e.target.value)} // update editingValue as user types
+                onKeyDown={(e) => handleEditKeyDown(e, todo.id)}  // handle Enter and Escape
+                onBlur={() => setEditingId(null)}                 // exit edit mode if user clicks away without saving
+                className="outline-none font-medium text-[#2f2117] bg-transparent px-2 py-0.5" // subtle underline style for the input
+                size={editingValue.length || 1}              
+              />
+            ) : (
+              // VIEW MODE: renders normally. hovering shows an underline and saddle brown color
+              // as a visual cue that it's clickable. clicking switches to edit mode.
+              <span
+                onClick={() => handleTitleClick(todo)}
+                className="font-medium text-[#2f2117] cursor-pointer border border-transparent rounded-md px-2 py-0.5 hover:border-[#6B4F3A] transition-all inline"
+              >
+                {todo.title}
+              </span>
+            )}
+
+            {/* Delete button (unchanged, just cleaned up to single line) */}
+            <button
+              type="button"
+              onClick={() => deleteTodo.mutate(todo.id)}
+              className="bg-[#f0e0c8] text-[#2f2117] px-3 py-1 rounded shrink-0"
+            >
+              Delete
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
