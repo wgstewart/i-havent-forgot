@@ -193,7 +193,7 @@ export default function TodosPage() {
         />
         <button
           type="submit"
-          className="bg-[#ca9ef9] text-[#2f2117] px-4 rounded"
+          className="text-[#2f2117] px-4 rounded border border-[#34261c] hover:bg-[#483728] hover:text-white transition"
         >
           Add
         </button>
