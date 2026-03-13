@@ -117,7 +117,7 @@ export default function TodosPage() {
 
   // Mutation to update todo
   const updateTodo = useMutation({
-    mutationFn: async ({ id, updates }: { id: string; updates: { title?: string; description?: string } }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: { title?: string; description?: string; completed?: boolean } }) => {
       const res = await fetch('/api/todos', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -212,9 +212,27 @@ export default function TodosPage() {
             onMouseEnter={() => setHoveredId(todo.id)}   // set hoveredId when mouse enters this row
             onMouseLeave={() => setHoveredId(null)}       // clear hoveredId when mouse leaves this row
           >
-            {/* Whether or not this todo's id matches the editingId value (is a todo that's currently being edited) 
-                render either an input (edit mode) or a plain span (view mode)
-             */}
+            {/* Checkbox 
+            The checkbox doesn't need any local useState because its state lives in the database, not in the 
+            component. The checked value comes directly from todo.completed which is part of the data React 
+            Query fetched and cached. When you click the checkbox, updateTodo.mutate fires, the database updates,
+            React Query invalidates the cache, refetches, and the new todo.completed value flows back down to 
+            checked automatically.
+            Compare this to the title editing where you needed editingId and valueAsItsBeingEdited — that was 
+            because you needed to track a temporary in-progress edit locally before committing it to the database.
+            The checkbox has no "in between" state like that — it's either done or not done, and you want that 
+            saved immediately on click.
+            */}
+            <input
+              type="checkbox"
+              checked={todo.completed}
+              onChange={() => updateTodo.mutate({ id: todo.id, updates: { completed: !todo.completed } })}
+              className="cursor-pointer"
+            />
+            {/* Editing Todo Titles
+            Whether or not this todo's id matches the editingId value (is a todo that's currently being edited) 
+            render either an input (edit mode) or a plain span (view mode)
+            */}
             {editingId === todo.id ? (
               // EDIT MODE: renders when this todo's id matches editingId
               <input
@@ -237,7 +255,8 @@ export default function TodosPage() {
               </span>
             )}
 
-            {/* Whether or not you're hovering over this todo block, either render or do no render the 
+            {/* Delete Button appear on hover 
+            Whether or not you're hovering over this todo block, either render or do no render the 
             delete x button
             */}
             {hoveredId === todo.id && editingId !== todo.id ? (
