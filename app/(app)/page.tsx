@@ -203,7 +203,6 @@ export default function TodosPage() {
 
       {/* List of todos */}
       <div className="space-y-0">
-        {todos?.length === 0 && <div>No todos yet!</div>}
 
         {todos?.map((todo: any) => (
           // NEW: simplified row — just the title (or input) and delete button side by side.
