@@ -13,7 +13,7 @@ export async function getTodosForUser() {
   const { data, error } = await supabase
     .from('todos')
     .select('*')
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: true })
     // don't need to include a user)_id because RLS and the JWT from Clerk handle that for us
 
   if (error) {
