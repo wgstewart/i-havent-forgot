@@ -49,7 +49,7 @@ export async function addTodoForUser(
 
 export async function updateTodoForUser(
   id : string,
-  updates : { title?: string; description?: string } // updates is an object that can have an optional title and/or description
+  updates : { title?: string; description?: string; completed?: boolean } // updates is an object that can have an optional title and/or description
 ) {
   const supabase = await createSupabaseServerClient()
 
