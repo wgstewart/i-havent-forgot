@@ -168,8 +168,17 @@ export default function TodosPage() {
     }
   }
 
-  if (isLoading) return <div>Loading todos...</div>
-  if (error) return <div>Error loading todos: {(error as Error).message}</div>
+  if (isLoading) return (
+  <div className="flex items-center justify-center min-h-full text-[#2f2117] text-sm">
+    Loading...
+  </div>
+  )
+
+  if (error) return (
+    <div className="flex items-center justify-center min-h-full text-[#2f2117] text-sm">
+      Error: {(error as Error).message}
+    </div>
+  )
 
   return (
 <div className="bg-[#fdf9f4] min-h-full pt-10 pr-16 pb-10 pl-10 rounded-2xl">
