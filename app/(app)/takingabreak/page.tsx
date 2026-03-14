@@ -38,7 +38,7 @@ export default function TakingABreakPage() {
   const { setBg } = usePageTheme()
 
   useEffect(() => {
-    setBg('#f0e0c8') // tan background
+    setBg('#daeef9') // blue background
     return () => setBg('white')
   }, [])
 
