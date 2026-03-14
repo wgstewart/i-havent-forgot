@@ -218,7 +218,7 @@ export default function TodosPage() {
           // removed the separate update input row that was below each todo.
           <div
             key={todo.id}
-            className="text-[#2f2117] p-3 pl-0 flex items-center gap-3 font-light"
+            className="text-[#2f2117] p-1 pb-2 pl-0 flex items-center gap-3 font-light"
             onMouseEnter={() => setHoveredId(todo.id)}   // set hoveredId when mouse enters this row
             onMouseLeave={() => setHoveredId(null)}       // clear hoveredId when mouse leaves this row
           >
