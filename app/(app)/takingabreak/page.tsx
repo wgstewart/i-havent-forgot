@@ -21,6 +21,7 @@ function Cloud({ top, duration, delay, scale }: { top: string; duration: string;
         transform: `scale(${scale})`,
         opacity: 0.85,
         zIndex: 0,
+        pointerEvents: 'none', // clicks pass through the cloud to elements underneath
       }}
     >
       {/* Cloud shape made of divs */}
@@ -38,7 +39,7 @@ export default function TakingABreakPage() {
   const { setBg } = usePageTheme()
 
   useEffect(() => {
-    setBg('#f0e0c8') // tan background
+    setBg('#daeef9') // blue background
     return () => setBg('white')
   }, [])
 
