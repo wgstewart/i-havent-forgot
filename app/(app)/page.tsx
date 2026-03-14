@@ -168,11 +168,22 @@ export default function TodosPage() {
     }
   }
 
-  if (isLoading) return <div>Loading todos...</div>
-  if (error) return <div>Error loading todos: {(error as Error).message}</div>
+  if (isLoading) return (
+  <div className="flex items-center justify-center min-h-full text-[#2f2117] text-sm">
+    Loading...
+  </div>
+  )
+
+  if (error) return (
+    <div className="flex items-center justify-center min-h-full text-[#2f2117] text-sm">
+      Error: {(error as Error).message}
+    </div>
+  )
 
   return (
-    <div className="space-y-4">
+<div className="bg-[#fdf9f4] min-h-full pt-10 pr-16 pb-10 pl-10 rounded-2xl">
+      {/*Header*/}
+      <h1 className="text-3xl font-bold text-[#2f2117] pb-10">My Tasks</h1>
       {/* Create todo form */}
       <form
         onSubmit={(e) => {
@@ -182,33 +193,32 @@ export default function TodosPage() {
           setTitle('')             // Immediately set title to empty string after calling mutate. The input field will be cleared 
                                    // right after submission, even before API response comes back. This is an optimistic update.
         }}
-        className="flex gap-2"
+        className="flex gap-2 mb-6"
       >
         <input
           type="text"
           value={titleAsItsBeingEdited} 
           onChange={(e) => setTitle(e.target.value)} // update title state as user types
-          placeholder="New todo"
+          placeholder="New task"
           className="border rounded p-2 flex-1"
         />
         <button
           type="submit"
-          className="text-[#2f2117] px-4 rounded border border-[#34261c] hover:bg-[#483728] hover:text-white transition"
+          className="text-[#2f2117] px-4 rounded border border-[#34261c] hover:bg-[#483728] hover:text-[#fdf9f4] transition"
         >
           Add
         </button>
       </form>
 
       {/* List of todos */}
-      <div className="space-y-2">
-        {todos?.length === 0 && <div>No todos yet!</div>}
+      <div className="space-y-0">
 
         {todos?.map((todo: any) => (
           // NEW: simplified row — just the title (or input) and delete button side by side.
           // removed the separate update input row that was below each todo.
           <div
             key={todo.id}
-            className="text-[#2f2117] p-4 border rounded flex justify-between items-center gap-2"
+            className="text-[#2f2117] p-3 pl-0 flex items-center gap-3 font-light"
             onMouseEnter={() => setHoveredId(todo.id)}   // set hoveredId when mouse enters this row
             onMouseLeave={() => setHoveredId(null)}       // clear hoveredId when mouse leaves this row
           >
@@ -227,7 +237,12 @@ export default function TodosPage() {
               type="checkbox"
               checked={todo.completed}
               onChange={() => updateTodo.mutate({ id: todo.id, updates: { completed: !todo.completed } })}
-              className="cursor-pointer"
+              className="cursor-pointer appearance-none w-3.5 h-3.5 border-2 border-[#9b9b9b] rounded-[3px] checked:bg-[#68ae5c] checked:border-[#68ae5c] bg-no-repeat bg-center"
+              style={{
+              backgroundImage: todo.completed
+                  ? `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2' d='M2 8l4 4 8-8'/%3E%3C/svg%3E")`
+                  : 'none'
+              }}
             />
             {/* Editing Todo Titles
             Whether or not this todo's id matches the editingId value (is a todo that's currently being edited) 
@@ -263,7 +278,7 @@ export default function TodosPage() {
                 <button
                   type="button"
                   onClick={() => deleteTodo.mutate(todo.id)}
-                  className="text-[#a39890] px-1 hover:text-[#605851] transition"
+                  className="text-[#a39890] hover:text-[#605851] transition"
                 >
                   x
                 </button>
@@ -271,7 +286,6 @@ export default function TodosPage() {
                 // invisible placeholder to keep layout stable when delete button is hidden
                 <div className="px-1 invisible">x</div>)
             }
-
           </div>
         ))}
       </div>
