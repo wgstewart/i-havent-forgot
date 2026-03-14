@@ -218,7 +218,7 @@ export default function TodosPage() {
           // removed the separate update input row that was below each todo.
           <div
             key={todo.id}
-            className="text-[#2f2117] p-4 pl-0 flex items-center gap-3"
+            className="text-[#2f2117] p-3 pl-0 flex items-center gap-3 font-light"
             onMouseEnter={() => setHoveredId(todo.id)}   // set hoveredId when mouse enters this row
             onMouseLeave={() => setHoveredId(null)}       // clear hoveredId when mouse leaves this row
           >
@@ -237,7 +237,7 @@ export default function TodosPage() {
               type="checkbox"
               checked={todo.completed}
               onChange={() => updateTodo.mutate({ id: todo.id, updates: { completed: !todo.completed } })}
-              className="cursor-pointer appearance-none w-4 h-4 border-2 border-[#9b9b9b] rounded-[3px] checked:bg-[#68ae5c] checked:border-[#68ae5c] bg-no-repeat bg-center bg-[length:100%_100%]"
+              className="cursor-pointer appearance-none w-3.5 h-3.5 border-2 border-[#9b9b9b] rounded-[3px] checked:bg-[#68ae5c] checked:border-[#68ae5c] bg-no-repeat bg-center"
               style={{
               backgroundImage: todo.completed
                   ? `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2' d='M2 8l4 4 8-8'/%3E%3C/svg%3E")`
