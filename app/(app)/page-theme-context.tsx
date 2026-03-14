@@ -7,7 +7,7 @@ const PageThemeContext = createContext({
 })
 
 export function PageThemeProvider({ children }: { children: ReactNode }) {
-  const [bg, setBg] = useState('white')
+  const [bg, setBg] = useState('#fdf9f4')
   return (
     <PageThemeContext.Provider value={{ bg, setBg }}>
       {children}
