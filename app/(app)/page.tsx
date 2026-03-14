@@ -181,7 +181,7 @@ export default function TodosPage() {
   )
 
   return (
-<div className="bg-[#fdf9f4] min-h-full pt-10 pr-16 pb-10 pl-10 rounded-2xl">
+<div className="min-h-full pt-10 pr-16 pb-10 pl-10 rounded-2xl">
       {/*Header*/}
       <h1 className="text-3xl font-bold text-[#2f2117] pb-10">My Tasks</h1>
       {/* Create todo form */}
