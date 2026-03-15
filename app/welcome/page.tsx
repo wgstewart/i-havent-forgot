@@ -72,7 +72,7 @@ export default function WelcomePage() {
 
         <button 
         onClick={() => router.push('/sign-in')}
-        className="bg-[#3a2b20] text-[#fdf3e3] rounded-full text-medium px-4 mx-auto h-12 mb-6 mt-2 cursor-pointer">
+        className="bg-[#3a2b20] text-[#fdf3e3] rounded-full text-medium px-4 mx-auto h-12 mb-7 mt-1.5 cursor-pointer">
         Sign In
         </button>
       </div>
