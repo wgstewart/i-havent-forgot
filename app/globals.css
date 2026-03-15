@@ -1,3 +1,7 @@
+html {
+  font-size: 75%;
+}
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
