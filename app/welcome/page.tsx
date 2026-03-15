@@ -52,14 +52,17 @@ export default function WelcomePage() {
         <Cloud key={cloud.id} {...cloud} />
       ))}
 
-      <div className="flex flex-col rounded-2xl border-2 border-[#3a2b20] overflow-hidden"
-        style={{ backgroundColor: '#fdf3e3'}}>
+      <div className="flex flex-col rounded-md border-2 border-[#3a2b20] overflow-hidden"
+        style={{ backgroundColor: '#fdf6e6'}}>
   
         {/* Top bar — mimics a browser/window bar */}
-        <div className="bg-[#e8b4b8] px-4 py-2 flex items-center justify-end border-b-2 border-[#3a2b20] gap-2">
-            <div className="w-4 h-4 rounded-sm border-2 border-[#3a2b20] bg-[#e8a838]" />
-            <div className="w-4 h-4 rounded-sm border-2 border-[#3a2b20] bg-[#e8782c]" />
-            <div className="w-4 h-4 rounded-sm border-2 border-[#3a2b20] bg-[#d94030]" />
+        <div className="bg-[#e8b4b8] px-4 py-2 flex items-center justify-end border-b-2 border-[#3a2b20] gap-3">
+            <div className="w-4 h-4 border-2 border-[#3a2b20]" />
+            <div className="w-4 h-4 border-b-2 border-[#3a2b20]" />
+            <div className="relative w-0.5 h-0.5 mr-3">
+              <span className="absolute top-1/2 left-0 block w-4.5 h-0.5 bg-[#3a2b20] rotate-45" />
+              <span className="absolute top-1/2 left-0 block w-4.5 h-0.5 bg-[#3a2b20] -rotate-45" />
+            </div>
         </div>
         <div
         className= "text-2xl font-bold pb-6 pt-6 px-10 text-center"
@@ -69,7 +72,7 @@ export default function WelcomePage() {
 
         <button 
         onClick={() => router.push('/sign-in')}
-        className="bg-[#3a2b20] text-[#fef4e6] rounded-full text-medium px-4 mx-auto h-12 mb-6 mt-2 cursor-pointer">
+        className="bg-[#3a2b20] text-[#fdf3e3] rounded-full text-medium px-4 mx-auto h-12 mb-6 mt-2 cursor-pointer">
         Sign In
         </button>
       </div>
