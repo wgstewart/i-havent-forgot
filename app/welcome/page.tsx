@@ -1,0 +1,78 @@
+'use client'
+import { useRouter } from 'next/navigation'
+
+const clouds = [
+  { id: 1, top: '10%', duration: '30s', delay: '0s', scale: 1.2 },
+  { id: 2, top: '25%', duration: '45s', delay: '5s', scale: 0.8 },
+  { id: 3, top: '50%', duration: '35s', delay: '10s', scale: 1 },
+  { id: 4, top: '70%', duration: '50s', delay: '2s', scale: 0.6 },
+  { id: 5, top: '85%', duration: '40s', delay: '15s', scale: 1.4 },
+]
+
+function Cloud({ top, duration, delay, scale }: { top: string; duration: string; delay: string; scale: number }) {
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        top,
+        left: '-300px',
+        animation: `floatCloud ${duration} ${delay} linear infinite`,
+        transform: `scale(${scale})`,
+        opacity: 0.85,
+        zIndex: 0,
+        pointerEvents: 'none', // clicks pass through the cloud to elements underneath
+      }}
+    >
+      {/* Cloud shape made of divs */}
+      <div style={{ position: 'relative', width: '200px', height: '60px' }}>
+        <div style={{ position: 'absolute', bottom: 0, left: 0, width: '200px', height: '40px', backgroundColor: 'white', borderRadius: '20px' }} />
+        <div style={{ position: 'absolute', bottom: '20px', left: '30px', width: '80px', height: '60px', backgroundColor: 'white', borderRadius: '50%' }} />
+        <div style={{ position: 'absolute', bottom: '20px', left: '80px', width: '100px', height: '80px', backgroundColor: 'white', borderRadius: '50%' }} />
+        <div style={{ position: 'absolute', bottom: '20px', left: '130px', width: '60px', height: '50px', backgroundColor: 'white', borderRadius: '50%' }} />
+      </div>
+    </div>
+  )
+}
+
+export default function WelcomePage() {
+  const router = useRouter();
+
+  return (
+    <div className="min-h-screen flex items-center justify-center"
+      style={{ backgroundColor: '#fef8ee' }}
+    >
+      <style>{`
+        @keyframes floatCloud {
+          from { left: -300px; }
+          to { left: 110vw; }
+        }
+      `}</style>
+
+      {clouds.map(cloud => (
+        <Cloud key={cloud.id} {...cloud} />
+      ))}
+
+      <div className="flex flex-col rounded-2xl border-2 border-[#3a2b20] overflow-hidden"
+        style={{ backgroundColor: '#fdf3e3'}}>
+  
+        {/* Top bar — mimics a browser/window bar */}
+        <div className="bg-[#e8b4b8] px-4 py-2 flex items-center justify-end border-b-2 border-[#3a2b20] gap-2">
+            <div className="w-4 h-4 rounded-sm border-2 border-[#3a2b20] bg-[#e8a838]" />
+            <div className="w-4 h-4 rounded-sm border-2 border-[#3a2b20] bg-[#e8782c]" />
+            <div className="w-4 h-4 rounded-sm border-2 border-[#3a2b20] bg-[#d94030]" />
+        </div>
+        <div
+        className= "text-2xl font-bold pb-6 pt-6 px-10 text-center"
+        >
+          Welcome to I Havent Forgot!
+        </div>
+
+        <button 
+        onClick={() => router.push('/sign-in')}
+        className="bg-[#3a2b20] text-[#fef4e6] rounded-full text-medium px-4 mx-auto h-12 mb-6 mt-2 cursor-pointer">
+        Sign In
+        </button>
+      </div>
+    </div>
+  )
+}
