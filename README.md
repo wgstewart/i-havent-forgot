@@ -1,4 +1,6 @@
-# ☝️ IHaventForgot App
+# IHaventForgot App
+
+**Live app:** [[i-havent-forgot.vercel.app](https://i-havent-forgot.vercel.app)](https://i-havent-forgot-git-main-wills-projects-deployed.vercel.app/)
 
 A modern, fullstack todo application built as a learning project to explore core web development concepts including user authentication, database integration, frontend/backend communication, and deployment workflows.
 
@@ -10,10 +12,10 @@ This project was built to gain practical experience with:
 
 - **User authentication** — implementing sign-up, sign-in, and protected routes
 - **Backend databases** — designing schemas, writing queries, and enforcing data security with Row-Level Security
-- **Frontend development** — building UIs with React/Next.js, component libraries, and animations
+- **Frontend development** — building UIs with React/Next.js, and component libraries
 - **Full-stack communication** — connecting a React frontend to a Supabase backend via React Query
 - **Networking & DevOps** — deploying to Vercel, setting up CI/CD pipelines, and managing environment configuration
-- **Modern tooling** — working with TypeScript, ESLint, Prettier, pnpm, and GitHub Actions
+- **Modern tooling** — working with TypeScript, Prettier, pnpm
 
 ---
 
@@ -25,16 +27,14 @@ This project was built to gain practical experience with:
 | [Next.js 15](https://nextjs.org/) | React framework with App Router |
 | [TypeScript](https://www.typescriptlang.org/) | Type-safe JavaScript |
 | [Tailwind CSS](https://tailwindcss.com/) | Utility-first styling |
-| [shadcn/ui](https://ui.shadcn.com/) + [Radix UI](https://www.radix-ui.com/) | Accessible component primitives |
-| [Framer Motion](https://www.framer.com/motion/) | Animations |
-| [React Query (TanStack)](https://tanstack.com/query) | Data fetching, caching, and optimistic updates |
+| [React Query (TanStack)](https://tanstack.com/query) | Data fetching, caching |
 
 ### Backend
 | Tool | Purpose |
 |------|---------|
 | [Supabase](https://supabase.com/) | Postgres database + API layer (PostgREST/RPC) |
 | Supabase Row-Level Security (RLS) | Per-user data access policies |
-| Supabase Functions | Optional server-side logic |
+| Supabase Functions |
 
 ### Authentication
 | Tool | Purpose |
@@ -47,7 +47,7 @@ This project was built to gain practical experience with:
 | [Vercel](https://vercel.com/) | Next.js hosting + serverless functions |
 | [GitHub](https://github.com/) | Version control |
 | GitHub → Vercel | CI/CD: automatic preview deployments on every push |
-| GitHub Actions | Optional automation workflows |
+| GitHub Actions |
 
 ### Tooling
 - **ESLint + Prettier** — linting and formatting
@@ -87,13 +87,11 @@ This project was built to gain practical experience with:
 - Created the Todos page
 - Connected to Supabase via React Query
 - Implemented full CRUD: create, read, update, delete
-- Added optimistic updates for snappy UX
-- Added optional realtime sync via Supabase Channels
 
 ### Phase 4 — UI/UX Enhancements
 - Built a consistent design system (colors, spacing, typography)
-- Styled components with Tailwind CSS and shadcn/ui
-- Added animations and transitions with Framer Motion
+- Styled components with Tailwind CSS
+- Added empty states, loading states, error states
 
 ---
 
@@ -128,6 +126,10 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 # Clerk
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 CLERK_SECRET_KEY=your_clerk_secret_key
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/
 ```
 
 ### Run the Development Server
