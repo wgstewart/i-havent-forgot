@@ -11,6 +11,8 @@
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server'
+
 
 // Add routes you want authorization-protected here. This matcher will be used in the clerkMiddleware function below to actually protect these routes.
 const isAuthorizationProtectedRoute = createRouteMatcher([
@@ -18,12 +20,24 @@ const isAuthorizationProtectedRoute = createRouteMatcher([
 ]);
 
 
+// Add routes you want to be public. I'll use !isPublicRoute to check if a route is protected against unauthenticated access. All routes that aren't
+// included in this list will be protected. This is easier than explicitly listing out all the protected routes, but you could do it either way.
+const isPublicRoute = createRouteMatcher([
+  '/sign-in(.*)', '/welcome'
+]);
+
+/* Leaving this function here for reference but instead of this, I'm using the inverse of it, i.e. I'm checking if it's NOT a public 
+   route and then checking authentication that way. But this is how you would do it if you wanted to explicitly check for authentication-protected
+   routes instead of just checking if it's not a public route. 
+
 // Add routes you want protected here. This matcher will be used in the clerkMiddleware function below to actually protect these routes.
 const isAuthenticationProtectedRoute = createRouteMatcher([
   '/secret-example(.*)',
   '/todos-test(.*)',
-  '/(app)(.*)',  // Protecting everything in (app) folder
+  '/',           // home page
+  '/takingabreak(.*)',  // break page
 ]);
+*/
 
 export default clerkMiddleware(async (auth: any, req: NextRequest) => {
   // First check if the page being requested is a authorization-protected route (most restrictive)
@@ -32,11 +46,31 @@ export default clerkMiddleware(async (auth: any, req: NextRequest) => {
       return has({ permission: 'org:admin:example1' }) || has({ permission: 'org:admin:example2' })
     });
   }
-  // Then check if it's an authentication-protected route
-  else if (isAuthenticationProtectedRoute(req)) {
-    await auth.protect(); // This actually blocks unauthenticated users by redirecting them to the sign-in page
+  // Then check if it's a public route — if so, do nothing
+  else if (!isPublicRoute(req)) {
+    // Not a public route — check if user is authenticated
+    const { userId } = await auth()
+    if (!userId) {
+      // Not authenticated — redirect to welcome page. If i didn't want to redirect to the welcome page, 
+      // I would have called auth.protect() without any arguments, which would have just shown the default
+      // Clerk sign in page as defined in env.local file. 
+      return NextResponse.redirect(new URL('/welcome', req.url))
+    }
   }
-});
+
+  // Then check if it's an authentication-protected route
+  /* This code like the isAuthenticationProtectedRoute function above is no longer needed since we're kind of 
+     using the inverse of it, i.e. we're checking if it's NOT a public route and then checking authentication 
+     that way. But I'm leaving this code here for reference
+
+  else if (isAuthenticationProtectedRoute(req)) {
+  const { userId } = await auth()
+  if (!userId) {
+    return NextResponse.redirect(new URL('/welcome', req.url))
+  }
+}
+  */
+})
 
 
 // This configures the middleware to run on the specified paths. Running middleware does NOT mean the route is protected, it only means
