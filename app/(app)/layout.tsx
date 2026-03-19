@@ -55,7 +55,7 @@ function AppLayoutInner({ children }: { children: ReactNode }) {
 
           </button>
           <SignedIn>
-            <UserButton afterSignOutUrl="/sign-in" />
+            <UserButton afterSignOutUrl="/welcome" />
           </SignedIn>
         </header>
 
