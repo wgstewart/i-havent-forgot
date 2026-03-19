@@ -86,7 +86,7 @@ export default function TodosPage() {
                                                                     // the input when editingId matches the todo's id.
   const [valueAsItsBeingEdited, setvalueAsItsBeingEdited] = useState('')              // stores the current value of the edit input. when user clicks
                                                                     //  a todo title, we set editingId to that todo's id and pre-fill
-  const [tone, setTone] = useState('') 
+  const [tone, setTone] = useState('clear') 
   const [keyWindowOpen, setKeyWindowOpen] = useState(false)
 
   // Fetch todos
@@ -209,7 +209,6 @@ export default function TodosPage() {
     )
   }
 
-  {/* Set rain bg */}
   const { setBg } = usePageTheme()
 
   useEffect(() => {
@@ -282,21 +281,6 @@ useEffect(() => {
             opacity: 1,
           }}
         />
-      )}
-
-      {tone === 'clear' && (
-        <>
-          <style>{`
-            @keyframes floatCloud {
-              from { left: -300px; }
-              to { left: 110vw; }
-            }
-          `}</style>
-
-          {clouds.map(cloud => (
-            <Cloud key={cloud.id} {...cloud} />
-          ))}
-        </>
       )}
 
       {/*Header*/}
@@ -443,9 +427,9 @@ useEffect(() => {
             weather dial:
             <div className="flex flex-wrap justify-center pt-2 gap-x-6 gap-y-2 mt-1 w-36 mx-auto">
               {[
-                { value: 'sunny', label: 'clear', color: '#f5c16c' },
-                { value: 'rainy', label: 'rainy', color: '#6b8eb4' },
-                { value: 'cloudy', label: 'cloudy', color: '#c9c9c9' },
+                { value: 'clear', label: 'clear', color: '#cdf0ff42' },
+                { value: 'rainy', label: 'rainy', color: '#bbc8d5' },
+                { value: 'cloudy', label: 'cloudy', color: '#bfbfbf' },
               ].map(({ value, label, color }) => (
                 <button
                   key={value}
