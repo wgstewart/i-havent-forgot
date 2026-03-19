@@ -41,3 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 notes_as_I_go.txt
+# clerk configuration (can include secrets)
+/.clerk/

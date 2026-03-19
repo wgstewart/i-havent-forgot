@@ -69,6 +69,41 @@ export async function GET() { ... }
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { usePageTheme } from './page-theme-context'
+
+const clouds = [
+  { id: 1, top: '10%', duration: '30s', delay: '0s', scale: 1.2 },
+  { id: 2, top: '25%', duration: '45s', delay: '5s', scale: 0.8 },
+  { id: 3, top: '50%', duration: '35s', delay: '10s', scale: 1 },
+  { id: 4, top: '70%', duration: '50s', delay: '2s', scale: 0.6 },
+  { id: 5, top: '85%', duration: '40s', delay: '15s', scale: 1.4 },
+]
+
+function Cloud({ top, duration, delay, scale }: { top: string; duration: string; delay: string; scale: number }) {
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        top,
+        left: '-300px',
+        animation: `floatCloud ${duration} ${delay} linear infinite`,
+        transform: `scale(${scale})`,
+        opacity: 0.85,
+        zIndex: 0,
+        pointerEvents: 'none', // clicks pass through the cloud to elements underneath
+      }}
+    >
+      {/* Cloud shape made of divs */}
+      <div style={{ position: 'relative', width: '200px', height: '60px' }}>
+        <div style={{ position: 'absolute', bottom: 0, left: 0, width: '200px', height: '40px', backgroundColor: 'white', borderRadius: '20px' }} />
+        <div style={{ position: 'absolute', bottom: '20px', left: '30px', width: '80px', height: '60px', backgroundColor: 'white', borderRadius: '50%' }} />
+        <div style={{ position: 'absolute', bottom: '20px', left: '80px', width: '100px', height: '80px', backgroundColor: 'white', borderRadius: '50%' }} />
+        <div style={{ position: 'absolute', bottom: '20px', left: '130px', width: '60px', height: '50px', backgroundColor: 'white', borderRadius: '50%' }} />
+      </div>
+    </div>
+  )
+}
 
 export default function TodosPage() {
   const queryClient = useQueryClient()
@@ -84,6 +119,8 @@ export default function TodosPage() {
                                                                     // the input when editingId matches the todo's id.
   const [valueAsItsBeingEdited, setvalueAsItsBeingEdited] = useState('')              // stores the current value of the edit input. when user clicks
                                                                     //  a todo title, we set editingId to that todo's id and pre-fill
+  const [tone, setTone] = useState('clear') 
+  const [keyWindowOpen, setKeyWindowOpen] = useState(false)
 
   // Fetch todos
   const { data: todos, isLoading, error } = useQuery({
@@ -168,6 +205,30 @@ export default function TodosPage() {
     }
   }
 
+  const handleMinimizeKey = () => {
+    setKeyWindowOpen(!keyWindowOpen);
+  }
+
+  const { setBg } = usePageTheme()
+
+  useEffect(() => {
+    if (tone === 'rainy') {
+      setBg('#d4d9df')
+    } else {
+      setBg('#fdf9f4')
+    }
+  }, [tone]) // runs whenever tone changes
+
+const [rainFrame, setRainFrame] = useState(1)
+
+useEffect(() => {
+  if (tone !== 'rainy') return
+  const interval = setInterval(() => {
+    setRainFrame(f => f === 4 ? 1 : f + 1)
+  }, 80)
+  return () => clearInterval(interval)
+}, [tone])
+
   if (isLoading) return (
   <div className="flex items-center justify-center min-h-full text-[#2f2117] text-sm">
     Loading...
@@ -182,6 +243,46 @@ export default function TodosPage() {
 
   return (
 <div className="min-h-full pt-10 pr-16 pb-10 pl-10 rounded-2xl">
+      
+      {tone === 'cloudy' && (
+        <>
+          <style>{`
+            @keyframes floatCloud {
+              from { left: -300px; }
+              to { left: 110vw; }
+            }
+          `}</style>
+          { /*maps over the clouds array to render multiple Cloud components with different styles and animation timings. 
+            Each cloud will float across the screen at its own speed, delay, and size based on the properties defined in 
+            the clouds array.
+            The ... says "unpack all the key-value pairs from this object and pass them as separate props." The Cloud 
+            component then receives top, duration, delay, and scale as individual props, exactly as if you'd written them
+            out one by one. key={cloud.id} is kept separate because key is a special React prop — it's not passed into the
+            component, it's just used by React internally to track which item is which when the list re-renders.
+            */ 
+          } 
+          {clouds.map(cloud => (
+            <Cloud key={cloud.id} {...cloud} />
+          ))}
+        </>
+      )}
+
+      {tone === 'rainy' && (
+        <img
+          src={`/rain-${rainFrame}.png`}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            pointerEvents: 'none',
+            zIndex: 0,
+            opacity: 1,
+          }}
+        />
+      )}
+
       {/*Header*/}
       <h1 className="text-3xl font-bold text-[#2f2117] pb-10">My Tasks</h1>
       {/* Create todo form */}
@@ -289,6 +390,67 @@ export default function TodosPage() {
           </div>
         ))}
       </div>
+      {/* Key Window */}
+      <div className="fixed bottom-20 right-25">
+        { keyWindowOpen ? (
+          <div className="pl-40 pr-2 py-1.5 border rounded-sm border-[#c9c1b6] flex gap-3">
+            <div
+              onClick={() => handleMinimizeKey()}
+              className="h-3 w-3 border border-[#cdcac5] cursor-pointer"
+            />
+            <div
+              onClick={() => handleMinimizeKey()}
+              className="h-3 w-3 border-b border-[#cdcac5] cursor-pointer"
+            />
+            <div className="relative w-0.5 h-0.5 -ml-1 mr-4 mt-1">
+              <span className="absolute top-1/2 left-0 block w-4 h-px bg-[#cdcac5] rotate-45" />
+              <span className="absolute top-1/2 left-0 block w-4 h-px bg-[#cdcac5] -rotate-45" />
+            </div>
+          </div>
+        ) : (
+          <div className="border rounded-sm border-[#cdcac5] gap-3">
+            <div className="pr-2 py-1.5 border-b border-[#cdcac5] flex gap-3 w-full ">
+              <div className="h-3 w-3 ml-70 border border-[#cdcac5]">
+              </div> 
+              <div 
+                onClick={() => handleMinimizeKey()}
+                className="h-3 w-3 border-b border-[#cdcac5] cursor-pointer">
+              </div>
+              <div 
+                onClick={() => handleMinimizeKey()}
+                className="relative w-0.5 h-0.5 -ml-1 mr-4 mt-1 cursor-pointer">
+                <span className="absolute top-1/2 left-0 block w-4 h-px bg-[#cdcac5] rotate-45" />
+                <span className="absolute top-1/2 left-0 block w-4 h-px bg-[#cdcac5] -rotate-45" />
+              </div>
+            </div>
+            <div className="text-md font-bold pb-6 pt-4 px-10 text-center flex flex-col items-center">
+            weather dial:
+            <div className="flex flex-wrap justify-center pt-2 gap-x-6 gap-y-2 mt-1 w-36 mx-auto">
+              {[
+                { value: 'clear', label: 'clear', color: '#cdf0ff42' },
+                { value: 'rainy', label: 'rainy', color: '#bbc8d5' },
+                { value: 'cloudy', label: 'cloudy', color: '#bfbfbf' },
+              ].map(({ value, label, color }) => (
+                <button
+                  key={value}
+                  onClick={() => setTone(value)}
+                  className="flex items-center gap-1.5 text-sm text-[#2f2117]"
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border border-[#2f2117] flex-shrink-0 transition-all"
+                    style={{ backgroundColor: tone === value ? color : 'transparent' }}
+                  />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          </div>
+        )
+        
+        }
+      </div>
+
     </div>
   )
 }
