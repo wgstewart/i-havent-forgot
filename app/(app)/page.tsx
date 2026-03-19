@@ -69,6 +69,8 @@ export async function GET() { ... }
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { usePageTheme } from './page-theme-context'
 
 export default function TodosPage() {
   const queryClient = useQueryClient()
@@ -207,33 +209,26 @@ export default function TodosPage() {
     )
   }
 
+  {/* Set rain bg */}
+  const { setBg } = usePageTheme()
 
-  const raindrops = Array.from({ length: 200 }, (_, i) => ({
-    id: i,
-    left: `${Math.random() * 100}vw`,   // random horizontal position
-    duration: `${0.6 + Math.random() * 0.2}s`,  // slightly varied speed
-    delay: `${Math.random() * 2}s`,      // staggered start times
-  }))
+  useEffect(() => {
+    if (tone === 'rainy') {
+      setBg('#d4d9df')
+    } else {
+      setBg('#fdf9f4')
+    }
+  }, [tone]) // runs whenever tone changes
 
-  function Raindrop({ left, duration, delay }: { left: string; duration: string; delay: string }) {
-    return (
-      <div style={{
-        position: 'fixed',
-        top: '-20px',
-        left,
-        width: '1px',
-        height: '11px',
-        backgroundColor: '#6b8eb4',
-        opacity: 0.5,
-        animation: `fallDown ${duration} ${delay} linear infinite`,
-        pointerEvents: 'none',
-        zIndex: 0,
-      }} />
-    )
-  }
+const [rainFrame, setRainFrame] = useState(1)
 
-
-
+useEffect(() => {
+  if (tone !== 'rainy') return
+  const interval = setInterval(() => {
+    setRainFrame(f => f === 4 ? 1 : f + 1)
+  }, 80)
+  return () => clearInterval(interval)
+}, [tone])
 
   if (isLoading) return (
   <div className="flex items-center justify-center min-h-full text-[#2f2117] text-sm">
@@ -274,18 +269,19 @@ export default function TodosPage() {
       )}
 
       {tone === 'rainy' && (
-        <>
-          <style>{`
-            @keyframes fallDown {
-              from { top: -20px; }
-              to { top: 110vh; }
-            }
-          `}</style>
-
-          {raindrops.map(raindrop => (
-            <Raindrop key={raindrop.id} {...raindrop} />
-          ))}
-        </>
+        <img
+          src={`/rain-${rainFrame}.png`}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            pointerEvents: 'none',
+            zIndex: 0,
+            opacity: 1,
+          }}
+        />
       )}
 
       {tone === 'clear' && (
