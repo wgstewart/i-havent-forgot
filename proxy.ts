@@ -23,7 +23,7 @@ const isAuthorizationProtectedRoute = createRouteMatcher([
 // Add routes you want to be public. I'll use !isPublicRoute to check if a route is protected against unauthenticated access. All routes that aren't
 // included in this list will be protected. This is easier than explicitly listing out all the protected routes, but you could do it either way.
 const isPublicRoute = createRouteMatcher([
-  '/sign-in(.*)', '/welcome'
+  '/sign-in(.*)', '/welcome', '/sign-up(.*)'
 ]);
 
 /* Leaving this function here for reference but instead of this, I'm using the inverse of it, i.e. I'm checking if it's NOT a public 
