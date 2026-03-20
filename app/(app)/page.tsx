@@ -391,7 +391,7 @@ useEffect(() => {
         ))}
       </div>
       {/* Key Window */}
-      <div className="fixed bottom-4 right-4 sm:bottom-20 sm:right-25">
+      <div className="fixed bottom-6 right-6 sm:bottom-20 sm:right-25">
         { keyWindowOpen ? (
           <div className="pl-20 sm:pl-40 pr-2 py-1 sm:py-1.5 border rounded-sm border-[#c9c1b6] flex gap-2 sm:gap-3">
             <div
