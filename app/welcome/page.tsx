@@ -38,7 +38,7 @@ export default function WelcomePage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen flex items-center justify-center"
+    <div className="h-dvh overflow-hidden flex items-center justify-center"
       style={{ backgroundColor: '#fef8ee' }}
     >
       <style>{`
@@ -53,27 +53,26 @@ export default function WelcomePage() {
       ))}
 
       <div className="flex flex-col rounded-md border-2 border-[#3a2b20] overflow-hidden"
-        style={{ backgroundColor: '#fdf6e6'}}>
-  
-        {/* Top bar — mimics a browser/window bar */}
-        <div className="bg-[#e8b4b8] px-4 py-2 flex items-center justify-end border-b-2 border-[#3a2b20] gap-3">
-            <div className="w-4 h-4 border-2 border-[#3a2b20]" />
-            <div className="w-4 h-4 border-b-2 border-[#3a2b20]" />
-            <div className="relative w-0.5 h-0.5 mr-3">
-              <span className="absolute top-1/2 left-0 block w-4.5 h-0.5 bg-[#3a2b20] rotate-45" />
-              <span className="absolute top-1/2 left-0 block w-4.5 h-0.5 bg-[#3a2b20] -rotate-45" />
-            </div>
+        style={{ backgroundColor: '#fdf6e6' }}>
+
+        {/* Top bar */}
+        <div className="bg-[#e8b4b8] px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-end border-b-2 border-[#3a2b20] gap-2 sm:gap-3">
+          <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-[#3a2b20]" />
+          <div className="w-3 h-3 sm:w-4 sm:h-4 border-b-2 border-[#3a2b20]" />
+          <div className="relative w-0.5 h-0.5 mr-2 sm:mr-3">
+            <span className="absolute top-1/2 left-0 block w-3.5 sm:w-4.5 h-0.5 bg-[#3a2b20] rotate-45" />
+            <span className="absolute top-1/2 left-0 block w-3.5 sm:w-4.5 h-0.5 bg-[#3a2b20] -rotate-45" />
+          </div>
         </div>
-        <div
-        className= "text-2xl font-bold pb-6 pt-6 px-10 text-center"
-        >
+
+        <div className="text-lg sm:text-2xl font-bold pb-4 sm:pb-6 pt-4 sm:pt-6 px-6 sm:px-10 text-center whitespace-nowrap">
           Welcome to I Havent Forgot!
         </div>
 
-        <button 
-        onClick={() => router.push('/sign-in')}
-        className="bg-[#3a2b20] text-[#fdf3e3] rounded-full text-medium px-4 mx-auto h-12 mb-7 mt-1.5 cursor-pointer">
-        Sign In
+        <button
+          onClick={() => router.push('/sign-in')}
+          className="bg-[#3a2b20] text-[#fdf3e3] rounded-full text-sm sm:text-medium px-4 mx-auto h-9 sm:h-12 mb-5 sm:mb-7 mt-1 sm:mt-1.5 cursor-pointer">
+          Sign In
         </button>
       </div>
     </div>
