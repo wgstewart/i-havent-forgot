@@ -242,7 +242,7 @@ useEffect(() => {
   )
 
   return (
-    <div className="min-h-full pt-10 pr-16 pb-10 pl-10 rounded-2xl">
+    <div className="min-h-full pt-10 pr-6 sm:pr-16 pb-10 pl-10 rounded-2xl">
       
       {tone === 'cloudy' && (
         <>
@@ -294,7 +294,7 @@ useEffect(() => {
           setTitle('')             // Immediately set title to empty string after calling mutate. The input field will be cleared 
                                    // right after submission, even before API response comes back. This is an optimistic update.
         }}
-        className="flex gap-2 mb-6 pr-6 sm:pr-16"
+        className="flex gap-2 mb-6"
       >
         <input
           type="text"
@@ -391,7 +391,7 @@ useEffect(() => {
         ))}
       </div>
       {/* Key Window */}
-      <div className="fixed bottom-7 right-6 sm:bottom-20 sm:right-25">
+      <div className="fixed bottom-7 right-7 sm:bottom-20 sm:right-25">
         { keyWindowOpen ? (
           <div className="border rounded-sm border-[#cdcac5] gap-3">
             <div className="pr-2 py-1 sm:py-1.5 border-b border-[#cdcac5] flex gap-2 sm:gap-3 w-full">
@@ -432,7 +432,7 @@ useEffect(() => {
             </div>
           </div>
         ) : (
-          <div className="pl-24 sm:pl-40 pr-2 py-1 sm:py-1.5 border rounded-sm border-[#c9c1b6] flex gap-2 sm:gap-3">
+          <div className="pl-23 sm:pl-40 pr-2 py-1 sm:py-1.5 border rounded-sm border-[#c9c1b6] flex gap-2 sm:gap-3">
             <div
               onClick={() => handleMinimizeKey()}
               className="h-2.5 w-2.5 sm:h-3 sm:w-3 border border-[#cdcac5] cursor-pointer"
