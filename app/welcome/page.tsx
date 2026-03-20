@@ -65,7 +65,7 @@ export default function WelcomePage() {
           </div>
         </div>
 
-        <div className="text-lg sm:text-2xl font-bold pb-6 sm:pb-6 pt-7 sm:pt-6 px-6 sm:px-10 text-center whitespace-nowrap">
+        <div className="text-lg sm:text-2xl font-bold pb-5.5 sm:pb-6 pt-7 sm:pt-6 px-6 sm:px-10 text-center whitespace-nowrap">
           Welcome to I Havent Forgot!
         </div>
 
