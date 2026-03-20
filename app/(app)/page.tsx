@@ -242,7 +242,7 @@ useEffect(() => {
   )
 
   return (
-    <div className="min-h-full pt-10 pr-8 sm:pr-16 pb-10 pl-10 rounded-2xl">
+    <div className="min-h-full pt-10 pr-8 sm:pr-16 pb-10 pl-8 sm:pl-10 rounded-2xl">
       
       {tone === 'cloudy' && (
         <>
