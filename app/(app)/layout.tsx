@@ -1,5 +1,5 @@
 'use client'
-import { ReactNode, useState } from 'react'
+import { ReactNode, useState, useEffect } from 'react'
 import { UserButton, SignedIn, SignedOut, SignInButton } from '@clerk/nextjs'
 import ReactQueryProvider from '@/lib/react-query/provider'
 import { PageThemeProvider, usePageTheme } from './page-theme-context'
@@ -10,7 +10,12 @@ interface AppLayoutProps {
 
 function AppLayoutInner({ children }: { children: ReactNode }) {
   const { bg } = usePageTheme()
-  const [sidebarOpen, setSidebarOpen] = useState(true) // tracks whether sidebar is visible
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  // sidebar open at page open on computer, closed on mobile 
+  useEffect(() => {
+    setSidebarOpen(window.innerWidth >= 640)
+  }, [])
 
   return (
     <div className="flex min-h-screen" style={{ backgroundColor: bg }}>
