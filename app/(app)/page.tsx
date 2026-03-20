@@ -120,7 +120,7 @@ export default function TodosPage() {
   const [valueAsItsBeingEdited, setvalueAsItsBeingEdited] = useState('')              // stores the current value of the edit input. when user clicks
                                                                     //  a todo title, we set editingId to that todo's id and pre-fill
   const [tone, setTone] = useState('clear') 
-  const [keyWindowOpen, setKeyWindowOpen] = useState(false)
+  const [keyWindowOpen, setKeyWindowOpen] = useState(true)
 
   // Fetch todos
   const { data: todos, isLoading, error } = useQuery({
@@ -391,23 +391,8 @@ useEffect(() => {
         ))}
       </div>
       {/* Key Window */}
-      <div className="fixed bottom-6 right-6 sm:bottom-20 sm:right-25">
+      <div className="fixed bottom-8 right-8 sm:bottom-20 sm:right-25">
         { keyWindowOpen ? (
-          <div className="pl-20 sm:pl-40 pr-2 py-1 sm:py-1.5 border rounded-sm border-[#c9c1b6] flex gap-2 sm:gap-3">
-            <div
-              onClick={() => handleMinimizeKey()}
-              className="h-2.5 w-2.5 sm:h-3 sm:w-3 border border-[#cdcac5] cursor-pointer"
-            />
-            <div
-              onClick={() => handleMinimizeKey()}
-              className="h-2.5 w-2.5 sm:h-3 sm:w-3 border-b border-[#cdcac5] cursor-pointer"
-            />
-            <div className="relative w-0.5 h-0.5 -ml-1 mr-3 sm:mr-4 mt-1">
-              <span className="absolute top-1/2 left-0 block w-3 sm:w-4 h-px bg-[#cdcac5] rotate-45" />
-              <span className="absolute top-1/2 left-0 block w-3 sm:w-4 h-px bg-[#cdcac5] -rotate-45" />
-            </div>
-          </div>
-        ) : (
           <div className="border rounded-sm border-[#cdcac5] gap-3">
             <div className="pr-2 py-1 sm:py-1.5 border-b border-[#cdcac5] flex gap-2 sm:gap-3 w-full">
               <div className="h-2.5 w-2.5 sm:h-3 sm:w-3 ml-40 sm:ml-70 border border-[#cdcac5]" />
@@ -444,6 +429,21 @@ useEffect(() => {
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+        ) : (
+          <div className="pl-22 sm:pl-40 pr-2 py-1 sm:py-1.5 border rounded-sm border-[#c9c1b6] flex gap-2 sm:gap-3">
+            <div
+              onClick={() => handleMinimizeKey()}
+              className="h-2.5 w-2.5 sm:h-3 sm:w-3 border border-[#cdcac5] cursor-pointer"
+            />
+            <div
+              onClick={() => handleMinimizeKey()}
+              className="h-2.5 w-2.5 sm:h-3 sm:w-3 border-b border-[#cdcac5] cursor-pointer"
+            />
+            <div className="relative w-0.5 h-0.5 -ml-1 mr-3 sm:mr-4 mt-1">
+              <span className="absolute top-1/2 left-0 block w-3 sm:w-4 h-px bg-[#cdcac5] rotate-45" />
+              <span className="absolute top-1/2 left-0 block w-3 sm:w-4 h-px bg-[#cdcac5] -rotate-45" />
             </div>
           </div>
         )}
