@@ -52,7 +52,7 @@ export default function WelcomePage() {
         <Cloud key={cloud.id} {...cloud} />
       ))}
 
-      <div className="flex flex-col rounded-md border-2 border-[#3a2b20] overflow-hidden py-2 sm:py-0"
+      <div className="flex flex-col rounded-md border-2 border-[#3a2b20] overflow-hidden"
         style={{ backgroundColor: '#fdf6e6' }}>
 
         {/* Top bar */}
@@ -65,13 +65,13 @@ export default function WelcomePage() {
           </div>
         </div>
 
-        <div className="text-xl sm:text-2xl font-bold pb-6 sm:pb-6 pt-6 sm:pt-6 px-8 sm:px-10 text-center whitespace-nowrap">
+        <div className="text-xl sm:text-2xl font-bold pb-7 sm:pb-6 pt-7 sm:pt-6 px-6 sm:px-10 text-center whitespace-nowrap">
           Welcome to I Havent Forgot!
         </div>
 
         <button
           onClick={() => router.push('/sign-in')}
-          className="bg-[#3a2b20] text-[#fdf3e3] rounded-full text-sm sm:text-medium px-4 mx-auto h-9 sm:h-12 mb-5 sm:mb-7 mt-1 sm:mt-1.5 cursor-pointer">
+          className="bg-[#3a2b20] text-[#fdf3e3] rounded-full text-sm sm:text-medium px-4 mx-auto h-9 sm:h-12 mb-6 sm:mb-7 mt-1 sm:mt-1.5 cursor-pointer">
           Sign In
         </button>
       </div>
