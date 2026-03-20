@@ -242,7 +242,7 @@ useEffect(() => {
   )
 
   return (
-    <div className="min-h-full pt-10 pr-6 sm:pr-16 pb-10 pl-10 rounded-2xl">
+    <div className="min-h-full pt-10 pr-8 sm:pr-16 pb-10 pl-10 rounded-2xl">
       
       {tone === 'cloudy' && (
         <>
@@ -432,7 +432,7 @@ useEffect(() => {
             </div>
           </div>
         ) : (
-          <div className="pl-23 sm:pl-40 pr-2 py-1 sm:py-1.5 border rounded-sm border-[#c9c1b6] flex gap-2 sm:gap-3">
+          <div className="pl-22 sm:pl-40 pr-2 py-1 sm:py-1.5 border rounded-sm border-[#c9c1b6] flex gap-2 sm:gap-3">
             <div
               onClick={() => handleMinimizeKey()}
               className="h-2.5 w-2.5 sm:h-3 sm:w-3 border border-[#cdcac5] cursor-pointer"
