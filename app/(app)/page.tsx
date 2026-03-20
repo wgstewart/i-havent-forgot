@@ -408,9 +408,9 @@ useEffect(() => {
                 <span className="absolute top-1/2 left-0 block w-3 sm:w-4 h-px bg-[#cdcac5] -rotate-45" />
               </div>
             </div>
-            <div className="text-sm sm:text-md font-bold pb-4 sm:pb-6 pt-3 sm:pt-4 px-3 sm:px-10 text-center flex flex-col items-center">
+            <div className="text-sm sm:text-md font-bold pb-4 sm:pb-6 pt-3 sm:pt-4 px-6 sm:px-10 text-center flex flex-col items-center">
               weather dial:
-              <div className="flex flex-wrap justify-center pt-2 gap-x-4 sm:gap-x-6 gap-y-2 mt-1 w-28 sm:w-36 mx-auto">
+              <div className="flex flex-wrap justify-center pt-2 gap-x-3 sm:gap-x-6 gap-y-2 mt-1 w-28 sm:w-36 mx-auto">
                 {[
                   { value: 'clear', label: 'clear', color: '#cdf0ff42' },
                   { value: 'rainy', label: 'rainy', color: '#bbc8d5' },
