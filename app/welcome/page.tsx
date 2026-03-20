@@ -52,7 +52,7 @@ export default function WelcomePage() {
         <Cloud key={cloud.id} {...cloud} />
       ))}
 
-      <div className="flex flex-col rounded-md border-2 border-[#3a2b20] overflow-hidden"
+      <div className="flex flex-col rounded-md border-2 border-[#3a2b20] overflow-hidden py-2 sm:py-0"
         style={{ backgroundColor: '#fdf6e6' }}>
 
         {/* Top bar */}
