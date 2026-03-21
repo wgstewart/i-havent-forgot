@@ -120,7 +120,7 @@ export default function TodosPage() {
   const [valueAsItsBeingEdited, setvalueAsItsBeingEdited] = useState('')              // stores the current value of the edit input. when user clicks
                                                                     //  a todo title, we set editingId to that todo's id and pre-fill
   const [tone, setTone] = useState('clear') 
-  const [keyWindowOpen, setKeyWindowOpen] = useState(false)
+  const [keyWindowOpen, setKeyWindowOpen] = useState(true)
 
   // Fetch todos
   const { data: todos, isLoading, error } = useQuery({
@@ -242,7 +242,7 @@ useEffect(() => {
   )
 
   return (
-<div className="min-h-full pt-10 pr-16 pb-10 pl-10 rounded-2xl">
+    <div className="min-h-full pt-10 pr-8 sm:pr-16 pb-10 pl-8 sm:pl-10 rounded-2xl">
       
       {tone === 'cloudy' && (
         <>
@@ -391,64 +391,62 @@ useEffect(() => {
         ))}
       </div>
       {/* Key Window */}
-      <div className="fixed bottom-20 right-25">
+      <div className="fixed bottom-7 right-7 sm:bottom-20 sm:right-25">
         { keyWindowOpen ? (
-          <div className="pl-40 pr-2 py-1.5 border rounded-sm border-[#c9c1b6] flex gap-3">
-            <div
-              onClick={() => handleMinimizeKey()}
-              className="h-3 w-3 border border-[#cdcac5] cursor-pointer"
-            />
-            <div
-              onClick={() => handleMinimizeKey()}
-              className="h-3 w-3 border-b border-[#cdcac5] cursor-pointer"
-            />
-            <div className="relative w-0.5 h-0.5 -ml-1 mr-4 mt-1">
-              <span className="absolute top-1/2 left-0 block w-4 h-px bg-[#cdcac5] rotate-45" />
-              <span className="absolute top-1/2 left-0 block w-4 h-px bg-[#cdcac5] -rotate-45" />
+          <div className="border rounded-sm border-[#cdcac5] gap-3">
+            <div className="pr-2 py-1 sm:py-1.5 border-b border-[#cdcac5] flex gap-2 sm:gap-3 w-full">
+              <div className="h-2.5 w-2.5 sm:h-3 sm:w-3 ml-40 sm:ml-70 border border-[#cdcac5]" />
+              <div
+                onClick={() => handleMinimizeKey()}
+                className="h-2.5 w-2.5 sm:h-3 sm:w-3 border-b border-[#cdcac5] cursor-pointer"
+              />
+              <div
+                onClick={() => handleMinimizeKey()}
+                className="relative w-0.5 h-0.5 -ml-1 mr-3 sm:mr-4 mt-1 cursor-pointer"
+              >
+                <span className="absolute top-1/2 left-0 block w-3 sm:w-4 h-px bg-[#cdcac5] rotate-45" />
+                <span className="absolute top-1/2 left-0 block w-3 sm:w-4 h-px bg-[#cdcac5] -rotate-45" />
+              </div>
+            </div>
+            <div className="text-sm sm:text-md font-bold pb-4 sm:pb-6 pt-3 sm:pt-4 px-6 sm:px-10 text-center flex flex-col items-center">
+              weather dial:
+              <div className="flex flex-wrap justify-center pt-2 gap-x-3 sm:gap-x-6 gap-y-2 mt-1 w-28 sm:w-36 mx-auto">
+                {[
+                  { value: 'clear', label: 'clear', color: '#cdf0ff42' },
+                  { value: 'rainy', label: 'rainy', color: '#bbc8d5' },
+                  { value: 'cloudy', label: 'cloudy', color: '#bfbfbf' },
+                ].map(({ value, label, color }) => (
+                  <button
+                    key={value}
+                    onClick={() => setTone(value)}
+                    className="flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm text-[#2f2117]"
+                  >
+                    <span
+                      className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border border-[#2f2117] flex-shrink-0 transition-all"
+                      style={{ backgroundColor: tone === value ? color : 'transparent' }}
+                    />
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         ) : (
-          <div className="border rounded-sm border-[#cdcac5] gap-3">
-            <div className="pr-2 py-1.5 border-b border-[#cdcac5] flex gap-3 w-full ">
-              <div className="h-3 w-3 ml-70 border border-[#cdcac5]">
-              </div> 
-              <div 
-                onClick={() => handleMinimizeKey()}
-                className="h-3 w-3 border-b border-[#cdcac5] cursor-pointer">
-              </div>
-              <div 
-                onClick={() => handleMinimizeKey()}
-                className="relative w-0.5 h-0.5 -ml-1 mr-4 mt-1 cursor-pointer">
-                <span className="absolute top-1/2 left-0 block w-4 h-px bg-[#cdcac5] rotate-45" />
-                <span className="absolute top-1/2 left-0 block w-4 h-px bg-[#cdcac5] -rotate-45" />
-              </div>
-            </div>
-            <div className="text-md font-bold pb-6 pt-4 px-10 text-center flex flex-col items-center">
-            weather dial:
-            <div className="flex flex-wrap justify-center pt-2 gap-x-6 gap-y-2 mt-1 w-36 mx-auto">
-              {[
-                { value: 'clear', label: 'clear', color: '#cdf0ff42' },
-                { value: 'rainy', label: 'rainy', color: '#bbc8d5' },
-                { value: 'cloudy', label: 'cloudy', color: '#bfbfbf' },
-              ].map(({ value, label, color }) => (
-                <button
-                  key={value}
-                  onClick={() => setTone(value)}
-                  className="flex items-center gap-1.5 text-sm text-[#2f2117]"
-                >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full border border-[#2f2117] flex-shrink-0 transition-all"
-                    style={{ backgroundColor: tone === value ? color : 'transparent' }}
-                  />
-                  {label}
-                </button>
-              ))}
+          <div className="pl-22 sm:pl-40 pr-2 py-1 sm:py-1.5 border rounded-sm border-[#c9c1b6] flex gap-2 sm:gap-3">
+            <div
+              onClick={() => handleMinimizeKey()}
+              className="h-2.5 w-2.5 sm:h-3 sm:w-3 border border-[#cdcac5] cursor-pointer"
+            />
+            <div
+              onClick={() => handleMinimizeKey()}
+              className="h-2.5 w-2.5 sm:h-3 sm:w-3 border-b border-[#cdcac5] cursor-pointer"
+            />
+            <div className="relative w-0.5 h-0.5 -ml-1 mr-3 sm:mr-4 mt-1">
+              <span className="absolute top-1/2 left-0 block w-3 sm:w-4 h-px bg-[#cdcac5] rotate-45" />
+              <span className="absolute top-1/2 left-0 block w-3 sm:w-4 h-px bg-[#cdcac5] -rotate-45" />
             </div>
           </div>
-          </div>
-        )
-        
-        }
+        )}
       </div>
 
     </div>
